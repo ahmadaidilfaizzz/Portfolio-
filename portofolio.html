@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahmad — Personal Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #02050c;
+      --bg-mid: #040b18;
+      --bg-bot: #020611;
+      --accent: #0ea5e9;
+      --accent-2: #38bdf8;
+      --accent-rgb: 14, 165, 233;
+      --accent-2-rgb: 56, 189, 248;
+      --text: #f0f6ff;
+      --muted: #8ea4c8;
+      --glass: rgba(7, 16, 36, 0.58);
+      --glass-strong: rgba(6, 14, 30, 0.84);
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --radius: 20px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --light-mix: 0.18;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-top); color: var(--text); font-family: var(--font-body); }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.no-scroll { overflow: hidden; }
+    body.clean-mode .edit-only { display: none !important; }
+
+    /* Background 3D Canvas & Ambient Layers */
+    #tech3d-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(var(--accent-rgb), calc(0.14 + var(--light-mix) * 0.22)), transparent 52%),
+        radial-gradient(circle at 85% 65%, rgba(37, 99, 235, calc(0.10 + var(--light-mix) * 0.16)), transparent 46%),
+        radial-gradient(circle at 15% 85%, rgba(var(--accent-2-rgb), calc(0.08 + var(--light-mix) * 0.14)), transparent 45%),
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(1, 3, 9, 0.72) 100%);
+    }
+    .grid-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    main, footer, header { position: relative; z-index: 2; }
+
+    /* Intro Screen */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at 50% 45%, #071630 0%, #02050c 68%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
+    }
+    #intro-screen.is-done {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-cards { position: absolute; inset: 0; pointer-events: none; }
+    .intro-card {
+      position: absolute;
+      width: clamp(92px, 12vw, 155px);
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+      background: linear-gradient(135deg, rgba(14, 34, 72, 0.72), rgba(4, 10, 24, 0.85));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(var(--accent-rgb), 0.14);
+      backdrop-filter: blur(12px);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      animation: introFloat 4.5s ease-in-out infinite;
+    }
+    .intro-card span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      text-transform: uppercase;
+    }
+    .intro-card strong { font-size: 12px; color: var(--text); font-weight: 600; margin-top: 2px; }
+    @keyframes introFloat {
+      0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+      50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 1.8deg)); }
+    }
+    .intro-center { position: relative; z-index: 2; text-align: center; padding: 0 20px; }
+    .intro-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      opacity: 0.85;
+    }
+    .intro-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 11vw, 8.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+      background: linear-gradient(180deg, #ffffff 10%, rgba(var(--accent-2-rgb), 0.88) 65%, rgba(var(--accent-rgb), 0.35) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 36px rgba(var(--accent-rgb), 0.38));
+    }
+    .intro-progress {
+      width: min(320px, 76vw);
+      margin: 28px auto 0;
+    }
+    .intro-bar {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #intro-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), #e0f2fe);
+      box-shadow: 0 0 14px var(--accent);
+      transition: width 0.08s linear;
+    }
+    .intro-meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #btn-skip-intro {
+      margin-top: 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    #btn-skip-intro:hover { color: #fff; border-color: var(--accent-2); background: rgba(var(--accent-rgb), 0.18); }
+
+    /* Floating Pill Navbar */
+    header.nav-wrap {
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+    #site-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(5, 13, 29, 0.72);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      max-width: 100%;
+    }
+    .mascot-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.3);
+      background: radial-gradient(circle at 30% 25%, rgba(var(--accent-rgb), 0.32), rgba(4, 12, 28, 0.9));
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .mascot-btn:hover { transform: scale(1.1) rotate(-6deg); box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45); }
+    .mascot-svg { width: 22px; height: 22px; animation: bob 3s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+    .nav-links {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-pill-bg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 72px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.3), rgba(37, 99, 235, 0.24));
+      border: 1px solid rgba(var(--accent-2-rgb), 0.38);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .nav-link {
+      position: relative;
+      z-index: 1;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.25s;
+    }
+    .nav-link:hover, .nav-link.active { color: #fff; }
+    .nav-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.42);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.26), rgba(37, 99, 235, 0.22));
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.25s;
+      flex-shrink: 0;
+    }
+    .nav-edit-btn:hover {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Shared Section Styles */
+    .container { width: min(1160px, 92vw); margin: 0 auto; }
+    section.block { padding: 112px 0 72px; position: relative; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-kicker::before {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: var(--accent-2);
+      box-shadow: 0 0 8px var(--accent-2);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 15%, #b6d8ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .section-sub { color: var(--muted); max-width: 560px; font-size: 15px; margin-top: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(var(--accent-rgb), 0.1);
+      color: #e0f2fe;
+      text-decoration: none;
+      transition: 0.25s;
+      font-family: inherit;
+    }
+    .btn:hover {
+      border-color: var(--accent-2);
+      background: rgba(var(--accent-rgb), 0.22);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.22);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 14px 36px rgba(var(--accent-rgb), 0.45); }
+    .btn-ghost { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); color: var(--muted); }
+    .btn-ghost:hover { color: #fff; background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.28); }
+    .btn-danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,0.26); color: #fff; border-color: #f87171; }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+    /* Spotlight Glass Card */
+    .spot-card {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s, box-shadow 0.32s;
+    }
+    .spot-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-2-rgb), 0.16), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .spot-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(var(--accent-rgb), 0.12);
+    }
+    .spot-card:hover::before { opacity: 1; }
+    .spot-card > * { position: relative; z-index: 1; }
+
+    /* Hero Section */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 108px 0 46px;
+      position: relative;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #bae6fd;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      min-height: clamp(270px, 44vw, 430px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto 12px;
+    }
+    #hero-big-text {
+      font-family: var(--font-display);
+      font-size: clamp(4.2rem, 19vw, 15.5rem);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 0.85;
+      text-transform: uppercase;
+      user-select: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 8%, rgba(var(--accent-2-rgb), 0.65) 56%, rgba(var(--accent-rgb), 0.12) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 54px rgba(var(--accent-rgb), 0.28));
+      position: relative;
+      z-index: 1;
+      transition: transform 0.2s ease-out;
+    }
+    #hero-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(280px circle at var(--hx, 50%) var(--hy, 50%), rgba(var(--accent-2-rgb), 0.22), transparent 64%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .hero-stage:hover #hero-spotlight { opacity: 1; }
+    #hero-portrait-wrap {
+      position: absolute;
+      z-index: 2;
+      bottom: -4px;
+      width: clamp(210px, 27vw, 310px);
+      aspect-ratio: 4 / 4.4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #hero-portrait-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 26px rgba(var(--accent-rgb), 0.28));
+      display: none;
+    }
+    #hero-portrait-fallback {
+      width: clamp(175px, 22vw, 240px);
+      height: clamp(175px, 22vw, 240px);
+      border-radius: 50%;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.32);
+      background: radial-gradient(circle at 38% 30%, rgba(var(--accent-2-rgb), 0.28), rgba(6, 16, 38, 0.82) 64%);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(var(--accent-rgb), 0.24);
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(8px);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    #hero-portrait-fallback::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px dashed rgba(var(--accent-2-rgb), 0.32);
+      animation: spinSlow 24s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    #hero-subtitle {
+      max-width: 620px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: clamp(14.5px, 1.8vw, 17px);
+      padding: 0 12px;
+    }
+    .hero-meta-row {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(186, 230, 253, 0.78);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-cta-row {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Hero Control Dock (Atur Cahaya + 3D Engine Mode) */
+    .hero-dock {
+      margin-top: 38px;
+      width: min(860px, 94vw);
+      padding: 14px 20px;
+      border-radius: 22px;
+      background: rgba(5, 13, 30, 0.68);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.22);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .dock-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    #light-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 140px;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0b1b3a, #0ea5e9, #e0f2fe);
+      outline: none;
+      cursor: pointer;
+    }
+    #light-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      cursor: pointer;
+    }
+    #light-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-2);
+      min-width: 48px;
+      text-align: left;
+    }
+    .seg-pills {
+      display: inline-flex;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.22s;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #fff; }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.45), rgba(37, 99, 235, 0.4));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.32);
+    }
+
+    /* Clean divider (no marquee!) */
+    .soft-divider {
+      width: min(1160px, 92vw);
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, rgba(var(--accent-2-rgb), 0.28), transparent);
+    }
+
+    /* Curved Timeline (Perjalanan) */
+    #journey-board { position: relative; padding: 24px 0 40px; }
+    #journey-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+    #journey-items {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+    .j-item {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .j-card { padding: 24px 26px; }
+    .j-item:nth-child(odd) .j-card { grid-column: 1; }
+    .j-item:nth-child(odd) .j-spacer { grid-column: 3; }
+    .j-item:nth-child(even) .j-spacer { grid-column: 1; }
+    .j-item:nth-child(even) .j-card { grid-column: 3; }
+    .j-dot-col { grid-column: 2; display: flex; justify-content: center; align-items: center; }
+    .j-dot-anchor {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #06132b;
+      border: 2px solid var(--accent-2);
+      box-shadow: 0 0 14px rgba(var(--accent-2-rgb), 0.55);
+      transition: 0.3s;
+    }
+    .j-item.is-lit .j-dot-anchor { background: var(--accent-2); transform: scale(1.25); }
+    .j-year {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-2);
+      letter-spacing: 0.08em;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .j-card h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+    .j-org { font-size: 13.5px; color: #bae6fd; opacity: 0.86; margin-bottom: 10px; }
+    .j-desc { font-size: 14px; color: var(--muted); }
+
+    /* Achievements Grid */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .ach-card { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .ach-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ach-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.32);
+      color: #bae6fd;
+      letter-spacing: 0.06em;
+    }
+    .ach-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), rgba(37,99,235,0.18));
+      border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .ach-card h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+    .ach-issuer { font-size: 13px; color: #bae6fd; opacity: 0.84; }
+    .ach-desc { font-size: 13.5px; color: var(--muted); }
+
+    /* Certificates Horizontal Strip */
+    .certs-wrap { margin-top: 64px; }
+    .certs-subhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .certs-subhead h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
+    #certs-track {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 6px 4px 18px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(var(--accent-2-rgb), 0.35) transparent;
+    }
+    .cert-card {
+      flex: 0 0 min(300px, 80vw);
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+    .cert-thumb {
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #071936, #0d2b57 60%, #041022);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .cert-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .cert-seal {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .cert-body { padding: 16px 18px; }
+    .cert-body h4 { font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .cert-body p { font-size: 12.5px; color: var(--muted); }
+
+    /* 3D Carousel (Karya Pilihan) */
+    .carousel-shell {
+      position: relative;
+      height: 410px;
+      perspective: 1200px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #carousel-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+    .car-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(370px, 84vw);
+      height: 360px;
+      margin-left: calc(min(370px, 84vw) / -2);
+      margin-top: -180px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #07142a;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.24);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s, filter 0.55s, border-color 0.4s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .car-card.is-center {
+      border-color: rgba(var(--accent-2-rgb), 0.62);
+      box-shadow: 0 34px 80px rgba(0,0,0,0.75), 0 0 42px rgba(var(--accent-rgb), 0.26);
+    }
+    .car-cover {
+      height: 205px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+    }
+    .car-cover img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .car-info { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; background: rgba(5, 13, 29, 0.94); }
+    .car-cat-row { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--accent-2); }
+    .car-info h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+    .car-info p { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 54px;
+    }
+    .circle-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: #fff; font-size: 18px; cursor: pointer;
+      display: grid; place-items: center; transition: 0.25s;
+    }
+    .circle-btn:hover { border-color: var(--accent-2); background: rgba(var(--accent-rgb), 0.26); transform: scale(1.06); }
+    #carousel-dots { display: flex; gap: 8px; align-items: center; }
+    .c-dot {
+      width: 8px; height: 8px; border-radius: 99px;
+      background: rgba(255,255,255,0.2); border: 0; cursor: pointer; transition: 0.3s;
+    }
+    .c-dot.active { width: 26px; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+
+    /* All Works Grid & Filters */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filter-btn {
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted); cursor: pointer; transition: 0.24s;
+    }
+    .filter-btn:hover { color: #fff; border-color: rgba(var(--accent-2-rgb), 0.38); }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.28);
+    }
+    #works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .work-card { cursor: pointer; display: flex; flex-direction: column; }
+    .work-cover {
+      height: 170px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .work-cover img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .work-content { padding: 18px 20px 20px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .work-content h4 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
+    .work-content p { font-size: 13.5px; color: var(--muted); flex: 1; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(var(--accent-rgb), 0.12);
+      color: #bae6fd;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.2);
+    }
+    .cover-placeholder {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: rgba(240, 246, 255, 0.88);
+      text-align: center;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+      z-index: 1;
+    }
+
+    /* Polaroid Drag & Throw Board */
+    #polaroid-board {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: 26px;
+      border: 1px dashed rgba(var(--accent-2-rgb), 0.28);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.08), rgba(3, 8, 20, 0.65) 75%);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      touch-action: none;
+    }
+    .polaroid {
+      position: absolute;
+      width: 210px;
+      padding: 12px 12px 16px;
+      background: #f2f6fb;
+      color: #0b162c;
+      border-radius: 8px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow 0.2s;
+      transform-origin: center center;
+    }
+    .polaroid:active { cursor: grabbing; box-shadow: 0 32px 60px rgba(0, 0, 0, 0.7), 0 0 28px rgba(var(--accent-rgb), 0.35); }
+    .polaroid-img {
+      width: 100%;
+      height: 165px;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: #e0f2fe;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      pointer-events: none;
+    }
+    .polaroid-img img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .polaroid-cap { margin-top: 10px; font-weight: 600; font-size: 13px; color: #0f172a; line-height: 1.25; }
+    .polaroid-date { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: #475569; }
+    .board-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(4, 10, 24, 0.7);
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.08);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Contact Section */
+    #kontak { padding: 110px 0 90px; }
+    .contact-card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(36px, 6vw, 68px) clamp(24px, 5vw, 56px);
+      text-align: center;
+      border-radius: 28px;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+      background: linear-gradient(155deg, rgba(7, 20, 48, 0.8), rgba(2, 7, 18, 0.92));
+      backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    #bokeh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .contact-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+    #contact-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6.2vw, 4.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fff 20%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+    #contact-desc { color: var(--muted); font-size: 16px; margin-bottom: 30px; }
+    #contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .soc-btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 12px 20px; border-radius: 999px;
+      text-decoration: none; color: #f0f6ff; font-weight: 600; font-size: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.26);
+      transition: 0.25s;
+    }
+    .soc-btn:hover {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.35);
+    }
+
+    /* Footer & Floating Edit Button */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 26px 0 40px;
+      background: rgba(2, 5, 12, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #footer-text { cursor: pointer; user-select: none; }
+    .footer-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    #fab-edit {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(var(--accent-rgb), 0.42), 0 0 0 1px rgba(255,255,255,0.1);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    #fab-edit:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 18px 44px rgba(var(--accent-rgb), 0.58); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(1, 4, 10, 0.78);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.28s;
+    }
+    .modal-overlay.is-open { opacity: 1; visibility: visible; }
+    .modal-box {
+      width: min(640px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #061124;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.34);
+      border-radius: 24px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7);
+      position: relative;
+      transform: translateY(18px) scale(0.97);
+      transition: 0.28s;
+    }
+    .modal-overlay.is-open .modal-box { transform: translateY(0) scale(1); }
+    .modal-close {
+      position: sticky;
+      top: 14px;
+      float: right;
+      margin: 14px 14px 0 0;
+      z-index: 5;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(3, 9, 22, 0.85);
+      color: #fff; font-size: 18px; cursor: pointer;
+    }
+    .modal-close:hover { border-color: var(--accent-2); background: rgba(var(--accent-rgb), 0.3); }
+    .modal-cover { width: 100%; height: 240px; object-fit: cover; display: block; background: #071936; }
+    .modal-content { padding: 24px 28px 30px; clear: both; }
+    .modal-content h3 { font-family: var(--font-display); font-size: 1.65rem; margin-bottom: 6px; }
+    .modal-content p { color: var(--muted); margin: 12px 0; font-size: 14.5px; }
+
+    /* Studio Edit Drawer */
+    #edit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(1, 3, 9, 0.65);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.28s;
+    }
+    #edit-overlay.is-open { opacity: 1; visibility: visible; }
+    #edit-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 410;
+      width: min(560px, 100vw);
+      background: #040c1b;
+      border-left: 1px solid rgba(var(--accent-2-rgb), 0.28);
+      box-shadow: -24px 0 80px rgba(0, 0, 0, 0.72);
+      transform: translateX(100%);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    #edit-drawer.is-open { transform: translateX(0); }
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-head h2 { font-family: var(--font-display); font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .drawer-head small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+    #edit-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    #edit-tabs::-webkit-scrollbar { display: none; }
+    .e-tab {
+      padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .e-tab.active {
+      background: rgba(var(--accent-rgb), 0.24);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+    #edit-body { flex: 1; overflow-y: auto; padding: 20px 22px 40px; }
+
+    /* Form Controls inside Editor */
+    .f-group { margin-bottom: 14px; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .f-label { display: block; font-size: 12px; font-weight: 500; color: #bae6fd; margin-bottom: 6px; }
+    .f-input, .f-textarea, .f-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(var(--accent-2-rgb), 0.2);
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .f-textarea { min-height: 76px; resize: vertical; }
+    .f-input:focus, .f-textarea:focus, .f-select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+      background: rgba(var(--accent-rgb), 0.06);
+    }
+    .f-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
+    .f-check input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .swatch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer; transition: 0.2s;
+    }
+    .swatch.active, .swatch:hover { border-color: #fff; transform: scale(1.1); }
+    .img-uploader {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px; border-radius: 12px;
+      border: 1px dashed rgba(var(--accent-2-rgb), 0.3);
+      background: rgba(var(--accent-rgb), 0.05);
+    }
+    .img-preview {
+      width: 64px; height: 48px; border-radius: 8px; object-fit: cover;
+      background: #091731; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .e-item-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .e-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .e-item-info { min-width: 0; flex: 1; }
+    .e-item-info strong { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .e-item-info span { font-size: 11.5px; color: var(--muted); }
+    .e-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .e-form-box {
+      padding: 16px; border-radius: 16px; margin-bottom: 16px;
+      background: rgba(var(--accent-rgb), 0.07);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.28);
+    }
+    .backup-card {
+      padding: 16px; border-radius: 16px; margin-bottom: 14px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .backup-card h4 { font-size: 14px; margin-bottom: 6px; color: #e0f2fe; }
+    .backup-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+    /* Toast */
+    #toast-wrap {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      background: rgba(5, 16, 36, 0.94);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.44);
+      color: #e0f2fe;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      backdrop-filter: blur(12px);
+      animation: toastIn 0.28s ease-out;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 20px;
+      border: 1px dashed rgba(255,255,255,0.12);
+      border-radius: 18px;
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .nav-link { font-size: 12px; padding: 7px 10px; }
+      .nav-edit-btn span { display: none; }
+      .j-item { grid-template-columns: 38px 1fr; }
+      .j-dot-col { grid-column: 1 !important; }
+      .j-card { grid-column: 2 !important; }
+      .j-spacer { display: none; }
+      .hero-dock { justify-content: center; text-align: center; }
+      .f-row { grid-template-columns: 1fr; }
+      #polaroid-board { height: 480px; }
+      .polaroid { width: 170px; }
+      .polaroid-img { height: 130px; }
+      #fab-edit { bottom: 16px; right: 16px; padding: 11px 15px; font-size: 12.5px; }
+      section.block { padding: 86px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Seed Data (Automatically updated on Download index.html) -->
+  <script id="portfolio-seed" type="application/json">
+  {
+    "seedUpdatedAt": "2026-12-30T15:00:00Z",
+    "settings": {
+      "accent": "#0ea5e9",
+      "lightLevel": 18,
+      "mode3d": "neural",
+      "speed3d": 1,
+      "cleanMode": false
+    },
+    "profile": {
+      "firstName": "AHMAD",
+      "fullName": "Ahmad Al-Aidil Faiz",
+      "roleBadge": "Mahasiswa & Tech Explorer",
+      "subtitle": "S1 Pendidikan Non-Formal di Universitas Negeri Malang. Tertarik mengeksplorasi coding, web modern, desain interaktif, dan kecerdasan buatan.",
+      "location": "Malang, Jawa Timur",
+      "portrait": "",
+      "contactHeading": "Ngobrol yuk",
+      "contactDesc": "Punya ide proyek seru, mau kolaborasi bikin web, atau sekadar diskusi soal teknologi & AI? Sapa aja lewat kanal di bawah ini.",
+      "email": "halo@contoh.com",
+      "whatsapp": "https://wa.me/6281234567890",
+      "instagram": "https://instagram.com/",
+      "linkedin": "https://linkedin.com/",
+      "github": "https://github.com/"
+    },
+    "journey": [
+      {
+        "id": "j1",
+        "year": "2026 — Sekarang",
+        "title": "Eksplorasi Coding & Artificial Intelligence",
+        "org": "Proyek Mandiri",
+        "desc": "Mulai mendalami HTML, CSS, JavaScript, serta integrasi AI untuk membangun aplikasi web interaktif dan eksperimen antarmuka modern."
+      },
+      {
+        "id": "j2",
+        "year": "2026",
+        "title": "Mahasiswa S1 Pendidikan Non-Formal",
+        "org": "Universitas Negeri Malang",
+        "desc": "Menempuh studi sarjana sambil menggali potensi teknologi edukasi, media digital, dan pengembangan keterampilan abad ke-21."
+      },
+      {
+        "id": "j3",
+        "year": "2025",
+        "title": "Awal Ketertarikan Desain Digital",
+        "org": "Belajar Otodidak",
+        "desc": "Bereksperimen membuat layout visual, poster, dan prototipe antarmuka sebagai fondasi estetika sebelum masuk ke pengembangan web."
+      }
+    ],
+    "achievements": [
+      {
+        "id": "a1",
+        "year": "2026",
+        "badge": "Milestone",
+        "icon": "🏆",
+        "title": "Rilis Website Portofolio Interaktif Pertama",
+        "issuer": "Personal Project",
+        "desc": "Berhasil membangun portofolio berbasis web dengan latar animasi 3D real-time dan sistem editor mandiri."
+      },
+      {
+        "id": "a2",
+        "year": "2026",
+        "badge": "Placeholder",
+        "icon": "⚡",
+        "title": "Finalis / Penghargaan Lomba",
+        "issuer": "Ganti dengan penyelenggara",
+        "desc": "Klik tombol Edit untuk mengganti kartu ini dengan prestasi lomba, beasiswa, atau pencapaian organisasimu."
+      },
+      {
+        "id": "a3",
+        "year": "2025",
+        "badge": "Placeholder",
+        "icon": "🚀",
+        "title": "Inisiator Proyek Komunitas / Kampus",
+        "issuer": "Ganti dengan organisasi",
+        "desc": "Tambahkan pengalaman kepemimpinan, kepanitiaan, atau kontribusi terbaikmu di sini."
+      }
+    ],
+    "certificates": [
+      {
+        "id": "c1",
+        "title": "Dasar Pemrograman Web",
+        "issuer": "Platform Belajar (Edit)",
+        "date": "2026",
+        "url": "",
+        "image": ""
+      },
+      {
+        "id": "c2",
+        "title": "Pengenalan Artificial Intelligence",
+        "issuer": "Platform Belajar (Edit)",
+        "date": "2026",
+        "url": "",
+        "image": ""
+      },
+      {
+        "id": "c3",
+        "title": "UI/UX & Visual Design",
+        "issuer": "Workshop / Bootcamp (Edit)",
+        "date": "2025",
+        "url": "",
+        "image": ""
+      },
+      {
+        "id": "c4",
+        "title": "Sertifikat Tambahan",
+        "issuer": "Klik Edit untuk isi",
+        "date": "2025",
+        "url": "",
+        "image": ""
+      }
+    ],
+    "works": [
+      {
+        "id": "w1",
+        "title": "Mini AI Assistant UI",
+        "category": "AI",
+        "year": "2026",
+        "featured": true,
+        "desc": "Antarmuka chatbot AI mini dengan maskot robot interaktif dan integrasi API model bahasa modern.",
+        "tags": ["JavaScript", "AI API", "Glass UI"],
+        "demoUrl": "",
+        "repoUrl": "",
+        "image": ""
+      },
+      {
+        "id": "w2",
+        "title": "Personal Portfolio 3D",
+        "category": "Web",
+        "year": "2026",
+        "featured": true,
+        "desc": "Website portofolio tema obsidian black & blue dengan background proyeksi 3D real-time dan studio editor langsung di browser.",
+        "tags": ["HTML5 Canvas", "3D Math", "CSS Grid"],
+        "demoUrl": "",
+        "repoUrl": "",
+        "image": ""
+      },
+      {
+        "id": "w3",
+        "title": "Interactive Visual Poster",
+        "category": "Desain",
+        "year": "2026",
+        "featured": true,
+        "desc": "Eksplorasi tipografi futuristik dan tata letak editorial bernuansa biru gelap elegan untuk media digital.",
+        "tags": ["Layout", "Branding", "Typography"],
+        "demoUrl": "",
+        "repoUrl": "",
+        "image": ""
+      },
+      {
+        "id": "w4",
+        "title": "Generative Motion Study",
+        "category": "Web",
+        "year": "2026",
+        "featured": true,
+        "desc": "Eksperimen animasi matematis berbasis JavaScript untuk menciptakan pola visual dinamis yang merespons kursor.",
+        "tags": ["Canvas 2D", "Math", "Motion"],
+        "demoUrl": "",
+        "repoUrl": "",
+        "image": ""
+      },
+      {
+        "id": "w5",
+        "title": "Video Showcase Edit",
+        "category": "Video",
+        "year": "2025",
+        "featured": false,
+        "desc": "Contoh slot untuk karya video pendek, motion graphic, atau dokumentasi kegiatan kampus.",
+        "tags": ["Editing", "Motion", "Story"],
+        "demoUrl": "",
+        "repoUrl": "",
+        "image": ""
+      }
+    ],
+    "polaroids": [
+      { "id": "p1", "caption": "Setup ngoding malam", "date": "Des 2026", "image": "", "xPct": 10, "yPct": 12, "rot": -7 },
+      { "id": "p2", "caption": "Momen kampus UM", "date": "Okt 2026", "image": "", "xPct": 34, "yPct": 24, "rot": 5 },
+      { "id": "p3", "caption": "Ngopi & cari inspirasi", "date": "Nov 2026", "image": "", "xPct": 58, "yPct": 10, "rot": -4 },
+      { "id": "p4", "caption": "Eksperimen proyek baru", "date": "Des 2026", "image": "", "xPct": 72, "yPct": 38, "rot": 8 }
+    ]
+  }
+  </script>
+
+  <!-- Live 3D Tech Canvas -->
+  <canvas id="tech3d-bg"></canvas>
+  <div class="ambient-vignette"></div>
+  <div class="grid-noise"></div>
+
+  <!-- Intro Curtain -->
+  <div id="intro-screen">
+    <div class="intro-cards" id="intro-cards">
+      <div class="intro-card" style="left:6%; top:14%; --r:-8deg; animation-delay:0s;"><span>01</span><strong>Web Craft</strong></div>
+      <div class="intro-card" style="right:7%; top:16%; --r:7deg; animation-delay:.5s;"><span>02</span><strong>AI Explorer</strong></div>
+      <div class="intro-card" style="left:11%; bottom:16%; --r:5deg; animation-delay:1s;"><span>03</span><strong>3D Motion</strong></div>
+      <div class="intro-card" style="right:10%; bottom:15%; --r:-6deg; animation-delay:1.4s;"><span>04</span><strong>UI Design</strong></div>
+      <div class="intro-card" style="left:36%; top:7%; --r:-3deg; animation-delay:.8s;"><span>05</span><strong>Personal</strong></div>
+      <div class="intro-card" style="right:34%; bottom:8%; --r:4deg; animation-delay:.2s;"><span>06</span><strong>2026</strong></div>
+    </div>
+    <div class="intro-center">
+      <div class="intro-eyebrow" id="intro-owner">PERSONAL ARCHIVE</div>
+      <div class="intro-title">PORTOFOLIO</div>
+      <div class="intro-progress">
+        <div class="intro-bar"><div id="intro-bar-fill"></div></div>
+        <div class="intro-meta">
+          <span>Memuat ruang interaktif</span>
+          <span id="intro-pct">0%</span>
+        </div>
+      </div>
+      <button id="btn-skip-intro" type="button">Lewati Intro</button>
+    </div>
+  </div>
+
+  <!-- Floating Pill Navbar -->
+  <header class="nav-wrap">
+    <nav id="site-nav" aria-label="Navigasi utama">
+      <button class="mascot-btn" id="mascot-home" type="button" title="Kembali ke atas" aria-label="Mascot home">
+        <svg class="mascot-svg" viewBox="0 0 32 32" fill="none">
+          <line x1="16" y1="4" x2="16" y2="8.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="3.5" r="2" fill="#38bdf8"/>
+          <rect x="6" y="9" width="20" height="16" rx="6" fill="#081a38" stroke="#38bdf8" stroke-width="1.8"/>
+          <circle cx="12.5" cy="17" r="2.2" fill="#38bdf8"/>
+          <circle cx="19.5" cy="17" r="2.2" fill="#38bdf8"/>
+          <path d="M13 21.5h6" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <div class="nav-pill-bg" id="nav-pill-bg"></div>
+        <a class="nav-link active" href="#home" data-target="home">Beranda</a>
+        <a class="nav-link" href="#perjalanan" data-target="perjalanan">Perjalanan</a>
+        <a class="nav-link" href="#prestasi" data-target="prestasi">Prestasi</a>
+        <a class="nav-link" href="#karya" data-target="karya">Karya</a>
+        <a class="nav-link" href="#galeri" data-target="galeri">Galeri</a>
+        <a class="nav-link" href="#kontak" data-target="kontak">Kontak</a>
+      </div>
+      <button class="nav-edit-btn edit-only" id="btn-nav-edit" type="button" title="Edit profil, proyek & karya">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Edit</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="container">
+      <div class="hero-badge"><span class="dot"></span><span id="hero-kicker">Mahasiswa &amp; Tech Explorer</span></div>
+
+      <div class="hero-stage" id="hero-stage">
+        <div id="hero-spotlight"></div>
+        <div id="hero-big-text">AHMAD</div>
+        <div id="hero-portrait-wrap">
+          <img id="hero-portrait-img" alt="Foto Profil" />
+          <div id="hero-portrait-fallback">
+            <svg width="88" height="88" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="24" r="11" stroke="#38bdf8" stroke-width="2" fill="rgba(14,165,233,0.12)"/>
+              <path d="M14 52c2.5-10 10-15 18-15s15.5 5 18 15" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="rgba(14,165,233,0.08)"/>
+              <circle cx="28" cy="23" r="1.6" fill="#e0f2fe"/>
+              <circle cx="36" cy="23" r="1.6" fill="#e0f2fe"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <p id="hero-subtitle"></p>
+      <div class="hero-meta-row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="hero-location">Malang, Jawa Timur</span>
+      </div>
+
+      <div class="hero-cta-row">
+        <a href="#karya" class="btn btn-primary">Lihat Karya</a>
+        <a href="#kontak" class="btn">Ngobrol Yuk</a>
+      </div>
+
+      <!-- Control Dock: Light Slider & 3D Tech Modes -->
+      <div class="hero-dock">
+        <div class="dock-group">
+          <span class="dock-label">Atur cahaya</span>
+          <input id="light-slider" type="range" min="0" max="100" value="18" aria-label="Atur cahaya latar" />
+          <span id="light-label">Malam</span>
+        </div>
+        <div class="dock-group">
+          <span class="dock-label">3D Latar</span>
+          <div class="seg-pills" id="mode-pills">
+            <button type="button" class="seg-btn active" data-mode="neural">Neural Grid</button>
+            <button type="button" class="seg-btn" data-mode="core">Cyber Core</button>
+            <button type="button" class="seg-btn" data-mode="warp">Data Warp</button>
+          </div>
+          <div class="seg-pills" id="speed-pills">
+            <button type="button" class="seg-btn active" data-speed="1">Normal</button>
+            <button type="button" class="seg-btn" data-speed="2.2">Turbo</button>
+            <button type="button" class="seg-btn" data-speed="0">Pause</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="soft-divider"></div>
+
+    <!-- Perjalanan -->
+    <section id="perjalanan" class="block container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Timeline</div>
+          <h2 class="section-title">Perjalanan</h2>
+          <p class="section-sub">Langkah, proses belajar, dan fase penting yang membentuk perjalananku sampai hari ini.</p>
+        </div>
+        <button class="btn btn-sm edit-only" id="btn-add-journey" type="button">+ Tambah Perjalanan</button>
+      </div>
+
+      <div id="journey-board">
+        <svg id="journey-svg" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="jGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <filter id="jGlow" x="-40%" y="-20%" width="180%" height="140%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="journey-path-bg" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="2.5" stroke-linecap="round"/>
+          <path id="journey-path-fill" fill="none" stroke="url(#jGrad)" stroke-width="3" stroke-linecap="round" filter="url(#jGlow)"/>
+          <circle id="journey-travel-dot" r="6" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3" filter="url(#jGlow)" opacity="0"/>
+        </svg>
+        <div id="journey-items"></div>
+      </div>
+    </section>
+
+    <div class="soft-divider"></div>
+
+    <!-- Prestasi & Sertifikat -->
+    <section id="prestasi" class="block container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Pencapaian</div>
+          <h2 class="section-title">Prestasi &amp; Sertifikat</h2>
+          <p class="section-sub">Catatan penghargaan dan sertifikasi yang pernah kuraih sepanjang proses belajar.</p>
+        </div>
+        <button class="btn btn-sm edit-only" id="btn-add-achievement" type="button">+ Tambah Prestasi</button>
+      </div>
+
+      <div class="ach-grid" id="achievements-grid"></div>
+
+      <div class="certs-wrap">
+        <div class="certs-subhead">
+          <h3>Sertifikat</h3>
+          <button class="btn btn-sm edit-only" id="btn-add-cert" type="button">+ Tambah Sertifikat</button>
+        </div>
+        <div id="certs-track"></div>
+      </div>
+    </section>
+
+    <div class="soft-divider"></div>
+
+    <!-- Karya Pilihan & Semua Karya -->
+    <section id="karya" class="block container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Showcase</div>
+          <h2 class="section-title">Karya Pilihan</h2>
+          <p class="section-sub">Beberapa proyek unggulan dalam tampilan carousel 3D. Klik kartu untuk melihat detail lengkapnya.</p>
+        </div>
+        <button class="btn btn-sm edit-only" id="btn-add-work" type="button">+ Tambah Karya</button>
+      </div>
+
+      <div class="carousel-shell" id="carousel-shell">
+        <div id="carousel-stage"></div>
+      </div>
+      <div class="carousel-controls">
+        <button class="circle-btn" id="carousel-prev" type="button" aria-label="Karya sebelumnya">&#8249;</button>
+        <div id="carousel-dots"></div>
+        <button class="circle-btn" id="carousel-next" type="button" aria-label="Karya berikutnya">&#8250;</button>
+      </div>
+
+      <div class="certs-subhead" style="margin-top:16px;">
+        <h3>Semua Karya</h3>
+      </div>
+      <div class="filter-bar" id="work-filters"></div>
+      <div id="works-grid"></div>
+    </section>
+
+    <div class="soft-divider"></div>
+
+    <!-- Galeri Polaroid Interaktif -->
+    <section id="galeri" class="block container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Di Balik Layar</div>
+          <h2 class="section-title">Galeri Momen</h2>
+          <p class="section-sub">Geser, susun, atau lempar kartu Polaroid di bawah sesukamu.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-ghost" id="btn-shuffle-polaroids" type="button">Acak</button>
+          <button class="btn btn-sm btn-ghost" id="btn-tidy-polaroids" type="button">Rapikan</button>
+          <button class="btn btn-sm edit-only" id="btn-add-polaroid" type="button">+ Tambah Foto</button>
+        </div>
+      </div>
+
+      <div id="polaroid-board">
+        <div class="board-hint">Geser atau lempar foto dengan mouse / jari</div>
+      </div>
+    </section>
+
+    <!-- Kontak -->
+    <section id="kontak" class="container">
+      <div class="contact-card">
+        <canvas id="bokeh-canvas"></canvas>
+        <div class="contact-inner">
+          <div class="section-kicker" style="justify-content:center;">Terhubung</div>
+          <h2 id="contact-heading">Ngobrol yuk</h2>
+          <p id="contact-desc"></p>
+          <div id="contact-links"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span id="footer-text" title="Klik 3x untuk menampilkan tombol edit jika sedang Mode Bersih">&copy; 2026 Ahmad</span>
+      <div class="footer-actions">
+        <button class="btn btn-sm btn-ghost" id="btn-replay-intro" type="button">Putar Intro</button>
+        <button class="btn btn-sm edit-only" id="btn-footer-edit" type="button">Edit Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Edit Button -->
+  <button id="fab-edit" class="edit-only" type="button">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    Edit Portofolio
+  </button>
+
+  <!-- Work Detail Modal -->
+  <div class="modal-overlay" id="work-modal">
+    <div class="modal-box">
+      <button class="modal-close" id="work-modal-close" type="button">&times;</button>
+      <div id="work-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Certificate Lightbox -->
+  <div class="modal-overlay" id="cert-modal">
+    <div class="modal-box">
+      <button class="modal-close" id="cert-modal-close" type="button">&times;</button>
+      <div id="cert-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Studio Edit Personal Drawer -->
+  <div id="edit-overlay"></div>
+  <aside id="edit-drawer" aria-label="Studio Edit Personal">
+    <div class="drawer-head">
+      <div>
+        <h2>Studio Edit Personal</h2>
+        <small>Perubahan tersimpan otomatis di browser ini</small>
+      </div>
+      <button class="circle-btn" id="edit-close" type="button" aria-label="Tutup">&times;</button>
+    </div>
+    <div id="edit-tabs">
+      <button class="e-tab active" data-tab="profile">Profil</button>
+      <button class="e-tab" data-tab="works">Karya</button>
+      <button class="e-tab" data-tab="journey">Perjalanan</button>
+      <button class="e-tab" data-tab="achievements">Prestasi</button>
+      <button class="e-tab" data-tab="certificates">Sertifikat</button>
+      <button class="e-tab" data-tab="polaroids">Galeri</button>
+      <button class="e-tab" data-tab="backup">Data &amp; Backup</button>
+    </div>
+    <div id="edit-body"></div>
+  </aside>
+
+  <div id="toast-wrap"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'personal_portfolio_blackblue_v1';
+      const $ = (s, p = document) => p.querySelector(s);
+      const $$ = (s, p = document) => Array.from(p.querySelectorAll(s));
+      const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+      const esc = (str = '') => String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const safeUrl = (url = '') => {
+        const u = String(url).trim();
+        if (!u) return '';
+        if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(u)) return u;
+        return '';
+      };
+
+      const hexToRgb = (hex) => {
+        const h = (hex || '#0ea5e9').replace('#', '');
+        const n = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+        const int = parseInt(n, 16);
+        if (isNaN(int)) return [14, 165, 233];
+        return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+      };
+
+      const lightenRgb = ([r, g, b], amt = 0.28) => [
+        Math.min(255, Math.round(r + (255 - r) * amt)),
+        Math.min(255, Math.round(g + (255 - g) * amt)),
+        Math.min(255, Math.round(b + (255 - b) * amt))
+      ];
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const mixColor = (c1, c2, t) => `rgb(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))})`;
+
+      const GRADIENTS = [
+        'linear-gradient(135deg, #061838 0%, #0d3a73 55%, #020918 100%)',
+        'linear-gradient(135deg, #07203f 0%, #0284c7 62%, #051126 100%)',
+        'linear-gradient(135deg, #0a1738 0%, #1d4ed8 58%, #040c1f 100%)',
+        'linear-gradient(135deg, #062133 0%, #0891b2 58%, #030a17 100%)'
+      ];
+
+      // Read seed & merge with localStorage safely
+      const parseSeed = () => {
+        try {
+          return JSON.parse($('#portfolio-seed').textContent);
+        } catch {
+          return { settings: {}, profile: {}, journey: [], achievements: [], certificates: [], works: [], polaroids: [] };
+        }
+      };
+
+      const seedData = parseSeed();
+      let state = structuredClone(seedData);
+
+      try {
+        const savedRaw = localStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          const seedTime = Date.parse(seedData.seedUpdatedAt || 0) || 0;
+          const savedTime = Date.parse(saved.seedUpdatedAt || 0) || 0;
+          if (savedTime >= seedTime) {
+            state = {
+              ...structuredClone(seedData),
+              ...saved,
+              settings: { ...seedData.settings, ...(saved.settings || {}) },
+              profile: { ...seedData.profile, ...(saved.profile || {}) }
+            };
+          }
+        }
+      } catch (e) { /* Ignore storage issues */ }
+
+      const saveState = () => {
+        try {
+          state.seedUpdatedAt = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast('Penyimpanan penuh! Hapus beberapa gambar atau download index.html.');
+        }
+      };
+
+      const showToast = (msg) => {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        $('#toast-wrap').appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = '.25s'; }, 2400);
+        setTimeout(() => el.remove(), 2700);
+      };
+
+      // Image compression helper (keeps alpha for portrait PNG)
+      const compressImage = (file, maxSize = 860, keepAlpha = false) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              const ratio = Math.min(maxSize / width, maxSize / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const usePng = keepAlpha && file.type === 'image/png';
+            resolve(canvas.toDataURL(usePng ? 'image/png' : 'image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* ================== APPLY THEME & LIGHTING ================== */
+      let engineAccent = hexToRgb(state.settings.accent);
+      let engineLight = (state.settings.lightLevel ?? 18) / 100;
+
+      const applyTheme = () => {
+        const rgb = hexToRgb(state.settings.accent || '#0ea5e9');
+        const rgb2 = lightenRgb(rgb, 0.34);
+        engineAccent = rgb;
+
+        const root = document.documentElement.style;
+        root.setProperty('--accent', state.settings.accent || '#0ea5e9');
+        root.setProperty('--accent-rgb', rgb.join(','));
+        root.setProperty('--accent-2', `rgb(${rgb2.join(',')})`);
+        root.setProperty('--accent-2-rgb', rgb2.join(','));
+
+        const lv = Math.max(0, Math.min(100, Number(state.settings.lightLevel ?? 18)));
+        const t = lv / 100;
+        engineLight = t;
+        root.setProperty('--light-mix', t.toFixed(2));
+
+        // Interpolate Malam -> Senja -> Fajar
+        const top = t < 0.5
+          ? mixColor([2, 5, 12], [7, 19, 44], t * 2)
+          : mixColor([7, 19, 44], [14, 34, 68], (t - 0.5) * 2);
+        const mid = t < 0.5
+          ? mixColor([4, 11, 24], [12, 31, 66], t * 2)
+          : mixColor([12, 31, 66], [22, 54, 98], (t - 0.5) * 2);
+        const bot = t < 0.5
+          ? mixColor([2, 6, 17], [5, 14, 34], t * 2)
+          : mixColor([5, 14, 34], [10, 26, 54], (t - 0.5) * 2);
+        root.setProperty('--bg-top', top);
+        root.setProperty('--bg-mid', mid);
+        root.setProperty('--bg-bot', bot);
+
+        $('#light-slider').value = lv;
+        $('#light-label').textContent = lv < 34 ? 'Malam' : lv < 72 ? 'Senja' : 'Fajar';
+
+        $$('#mode-pills .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.settings.mode3d));
+        $$('#speed-pills .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === Number(state.settings.speed3d)));
+        document.body.classList.toggle('clean-mode', !!state.settings.cleanMode);
+      };
+
+      /* ================== RENDER SECTIONS ================== */
+      const renderProfile = () => {
+        const p = state.profile;
+        const displayName = (p.firstName || 'AHMAD').toUpperCase();
+        $('#hero-big-text').textContent = displayName;
+        $('#hero-kicker').textContent = p.roleBadge || 'Personal Portfolio';
+        $('#hero-subtitle').textContent = p.subtitle || '';
+        $('#hero-location').textContent = p.location || 'Indonesia';
+        $('#intro-owner').textContent = `${p.fullName || displayName} — ARCHIVE`;
+        document.title = `${p.fullName || displayName} — Portfolio`;
+
+        const img = $('#hero-portrait-img');
+        const fallback = $('#hero-portrait-fallback');
+        if (p.portrait) {
+          img.src = p.portrait;
+          img.style.display = 'block';
+          fallback.style.display = 'none';
+        } else {
+          img.style.display = 'none';
+          fallback.style.display = 'grid';
+        }
+
+        $('#contact-heading').textContent = p.contactHeading || 'Ngobrol yuk';
+        $('#contact-desc').textContent = p.contactDesc || '';
+        const socials = [
+          { label: 'WhatsApp', url: safeUrl(p.whatsapp), icon: '💬' },
+          { label: 'Instagram', url: safeUrl(p.instagram), icon: '📸' },
+          { label: 'LinkedIn', url: safeUrl(p.linkedin), icon: '💼' },
+          { label: 'GitHub', url: safeUrl(p.github), icon: '💻' },
+          { label: 'Email', url: p.email ? `mailto:${p.email}` : '', icon: '✉️' }
+        ].filter(s => s.url);
+
+        $('#contact-links').innerHTML = socials.length
+          ? socials.map(s => `<a class="soc-btn" href="${esc(s.url)}" ${s.label === 'Email' ? '' : 'target="_blank" rel="noopener"'}><span>${s.icon}</span><span>${esc(s.label)}</span></a>`).join('')
+          : '<span style="color:var(--muted);font-size:14px;">Tambahkan link kontak di menu Edit → Profil.</span>';
+
+        $('#footer-text').innerHTML = `&copy; ${new Date().getFullYear()} ${esc(p.fullName || displayName)}`;
+      };
+
+      const renderJourney = () => {
+        const list = state.journey || [];
+        const wrap = $('#journey-items');
+        if (!list.length) {
+          wrap.innerHTML = '<div class="empty-state">Belum ada perjalanan. Klik "+ Tambah Perjalanan".</div>';
+          updateTimelinePath();
+          return;
+        }
+        wrap.innerHTML = list.map(item => `
+          <div class="j-item">
+            <div class="spot-card j-card">
+              <span class="j-year">${esc(item.year)}</span>
+              <h3>${esc(item.title)}</h3>
+              <div class="j-org">${esc(item.org)}</div>
+              <p class="j-desc">${esc(item.desc)}</p>
+            </div>
+            <div class="j-dot-col"><span class="j-dot-anchor"></span></div>
+            <div class="j-spacer"></div>
+          </div>
+        `).join('');
+        requestAnimationFrame(updateTimelinePath);
+      };
+
+      let timelineTotalLen = 0;
+      const updateTimelinePath = () => {
+        const board = $('#journey-board');
+        const svg = $('#journey-svg');
+        const pathBg = $('#journey-path-bg');
+        const pathFill = $('#journey-path-fill');
+        const dot = $('#journey-travel-dot');
+        const anchors = $$('.j-dot-anchor', board);
+
+        if (anchors.length < 2) {
+          pathBg.setAttribute('d', '');
+          pathFill.setAttribute('d', '');
+          dot.setAttribute('opacity', '0');
+          return;
+        }
+
+        const br = board.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${Math.max(1, br.width)} ${Math.max(1, br.height)}`);
+
+        const pts = anchors.map((a, i) => {
+          const ar = a.getBoundingClientRect();
+          const baseX = ar.left - br.left + ar.width / 2;
+          const sway = br.width > 820 ? (i % 2 === 0 ? -18 : 18) : 0;
+          return { x: baseX + (i === 0 || i === anchors.length - 1 ? 0 : sway), y: ar.top - br.top + ar.height / 2 };
+        });
+
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 1; i < pts.length; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const midY = (prev.y + curr.y) / 2;
+          d += ` C ${prev.x} ${midY}, ${curr.x} ${midY}, ${curr.x} ${curr.y}`;
+        }
+        pathBg.setAttribute('d', d);
+        pathFill.setAttribute('d', d);
+        timelineTotalLen = pathFill.getTotalLength();
+        pathFill.style.strokeDasharray = `${timelineTotalLen}`;
+        updateTimelineScroll();
+      };
+
+      const updateTimelineScroll = () => {
+        if (!timelineTotalLen) return;
+        const board = $('#journey-board');
+        const br = board.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const progress = Math.max(0, Math.min(1, (vh * 0.65 - br.top) / Math.max(1, br.height)));
+        const pathFill = $('#journey-path-fill');
+        const dot = $('#journey-travel-dot');
+        const drawLen = timelineTotalLen * progress;
+        pathFill.style.strokeDashoffset = `${timelineTotalLen - drawLen}`;
+        const pt = pathFill.getPointAtLength(drawLen);
+        dot.setAttribute('cx', pt.x);
+        dot.setAttribute('cy', pt.y);
+        dot.setAttribute('opacity', progress > 0.01 ? '1' : '0');
+
+        $$('.j-item', board).forEach((el, idx) => {
+          const threshold = idx / Math.max(1, $$('.j-item', board).length - 1);
+          el.classList.toggle('is-lit', progress >= threshold - 0.06);
+        });
+      };
+
+      const renderAchievements = () => {
+        const list = state.achievements || [];
+        const grid = $('#achievements-grid');
+        grid.innerHTML = list.length ? list.map(a => `
+          <div class="spot-card ach-card">
+            <div class="ach-top">
+              <div class="ach-icon">${esc(a.icon || '🏆')}</div>
+              <span class="ach-badge">${esc(a.badge || 'Award')} · ${esc(a.year)}</span>
+            </div>
+            <h3>${esc(a.title)}</h3>
+            <div class="ach-issuer">${esc(a.issuer)}</div>
+            <p class="ach-desc">${esc(a.desc)}</p>
+          </div>
+        `).join('') : '<div class="empty-state">Belum ada prestasi. Klik "+ Tambah Prestasi".</div>';
+      };
+
+      const renderCertificates = () => {
+        const list = state.certificates || [];
+        const track = $('#certs-track');
+        track.innerHTML = list.length ? list.map((c, idx) => `
+          <div class="spot-card cert-card" data-cert-id="${esc(c.id)}">
+            <div class="cert-thumb" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
+              ${c.image ? `<img src="${c.image}" alt="${esc(c.title)}"/>` : `
+                <span class="cert-seal">Verified</span>
+                <div class="cover-placeholder">${esc(c.title)}</div>
+              `}
+            </div>
+            <div class="cert-body">
+              <h4>${esc(c.title)}</h4>
+              <p>${esc(c.issuer)} · ${esc(c.date)}</p>
+            </div>
+          </div>
+        `).join('') : '<div class="empty-state" style="width:100%;">Belum ada sertifikat.</div>';
+
+        $$('.cert-card', track).forEach(card => {
+          card.addEventListener('click', () => openCertModal(card.dataset.certId));
+        });
+      };
+
+      let activeCategory = 'Semua';
+      let carouselIdx = 0;
+
+      const getFeaturedWorks = () => {
+        const feat = (state.works || []).filter(w => w.featured);
+        return feat.length ? feat : (state.works || []);
+      };
+
+      const renderCarousel = () => {
+        const list = getFeaturedWorks();
+        const stage = $('#carousel-stage');
+        const dots = $('#carousel-dots');
+        if (!list.length) {
+          stage.innerHTML = '<div class="empty-state" style="width:100%;max-width:460px;margin:120px auto 0;">Belum ada karya. Klik "+ Tambah Karya".</div>';
+          dots.innerHTML = '';
+          return;
+        }
+        carouselIdx = ((carouselIdx % list.length) + list.length) % list.length;
+
+        stage.innerHTML = list.map((w, idx) => `
+          <article class="car-card" data-idx="${idx}" data-work-id="${esc(w.id)}">
+            <div class="car-cover" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
+              ${w.image ? `<img src="${w.image}" alt="${esc(w.title)}"/>` : `<div class="cover-placeholder">${esc(w.title)}</div>`}
+            </div>
+            <div class="car-info">
+              <div class="car-cat-row"><span>${esc(w.category)}</span><span>${esc(w.year)}</span></div>
+              <h3>${esc(w.title)}</h3>
+              <p>${esc(w.desc)}</p>
+              <div class="tag-row">${(w.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            </div>
+          </article>
+        `).join('');
+
+        dots.innerHTML = list.map((_, idx) => `<button class="c-dot ${idx === carouselIdx ? 'active' : ''}" data-dot="${idx}" aria-label="Slide ${idx + 1}"></button>`).join('');
+
+        $$('.c-dot', dots).forEach(d => d.addEventListener('click', () => {
+          carouselIdx = Number(d.dataset.dot);
+          layoutCarousel();
+        }));
+
+        $$('.car-card', stage).forEach(card => {
+          card.addEventListener('click', () => {
+            const idx = Number(card.dataset.idx);
+            if (idx === carouselIdx) openWorkModal(card.dataset.workId);
+            else { carouselIdx = idx; layoutCarousel(); }
+          });
+        });
+
+        layoutCarousel();
+      };
+
+      const layoutCarousel = () => {
+        const cards = $$('.car-card', $('#carousel-stage'));
+        const n = cards.length;
+        if (!n) return;
+        const spread = window.innerWidth < 640 ? 185 : 270;
+
+        cards.forEach((card, i) => {
+          let d = i - carouselIdx;
+          if (d > n / 2) d -= n;
+          if (d < -n / 2) d += n;
+          const abs = Math.abs(d);
+
+          card.classList.toggle('is-center', d === 0);
+          if (abs > 2) {
+            card.style.opacity = '0';
+            card.style.pointerEvents = 'none';
+            card.style.transform = `translate3d(${d * spread}px, 20px, -420px) scale(0.65)`;
+            card.style.zIndex = 0;
+          } else {
+            const x = d * spread;
+            const z = -abs * 150;
+            const ry = d * -24;
+            const scale = d === 0 ? 1 : abs === 1 ? 0.86 : 0.74;
+            card.style.opacity = d === 0 ? '1' : abs === 1 ? '0.78' : '0.42';
+            card.style.filter = d === 0 ? 'none' : `brightness(${abs === 1 ? 0.78 : 0.55})`;
+            card.style.pointerEvents = 'auto';
+            card.style.zIndex = 10 - abs;
+            card.style.transform = `translate3d(${x}px, ${abs * 8}px, ${z}px) rotateY(${ry}deg) scale(${scale})`;
+          }
+        });
+
+        $$('.c-dot', $('#carousel-dots')).forEach((dot, i) => dot.classList.toggle('active', i === carouselIdx));
+      };
+
+      const renderWorksGrid = () => {
+        const works = state.works || [];
+        const cats = ['Semua', ...new Set(works.map(w => w.category).filter(Boolean))];
+        if (!cats.includes(activeCategory)) activeCategory = 'Semua';
+
+        $('#work-filters').innerHTML = cats.map(c =>
+          `<button type="button" class="filter-btn ${c === activeCategory ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
+        ).join('');
+
+        $$('.filter-btn', $('#work-filters')).forEach(btn => {
+          btn.addEventListener('click', () => { activeCategory = btn.dataset.cat; renderWorksGrid(); });
+        });
+
+        const filtered = activeCategory === 'Semua' ? works : works.filter(w => w.category === activeCategory);
+        $('#works-grid').innerHTML = filtered.length ? filtered.map((w, idx) => `
+          <article class="spot-card work-card" data-work-id="${esc(w.id)}">
+            <div class="work-cover" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
+              ${w.image ? `<img src="${w.image}" alt="${esc(w.title)}"/>` : `<div class="cover-placeholder">${esc(w.title)}</div>`}
+            </div>
+            <div class="work-content">
+              <div class="car-cat-row"><span>${esc(w.category)}</span><span>${esc(w.year)}</span></div>
+              <h4>${esc(w.title)}</h4>
+              <p>${esc(w.desc)}</p>
+              <div class="tag-row">${(w.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            </div>
+          </article>
+        `).join('') : '<div class="empty-state">Tidak ada karya di kategori ini.</div>';
+
+        $$('.work-card', $('#works-grid')).forEach(card => {
+          card.addEventListener('click', () => openWorkModal(card.dataset.workId));
+        });
+      };
+
+      /* ================== POLAROID DRAG & THROW PHYSICS ================== */
+      let topZ = 20;
+      const momentumItems = new Map();
+
+      const renderPolaroids = () => {
+        const board = $('#polaroid-board');
+        const hint = $('.board-hint', board);
+        $$('.polaroid', board).forEach(el => el.remove());
+        momentumItems.clear();
+
+        const bw = board.clientWidth || 800;
+        const bh = board.clientHeight || 500;
+        const cw = window.innerWidth < 820 ? 170 : 210;
+        const ch = window.innerWidth < 820 ? 195 : 230;
+
+        (state.polaroids || []).forEach((p, idx) => {
+          const el = document.createElement('div');
+          el.className = 'polaroid';
+          el.dataset.id = p.id;
+          const x = Math.max(12, Math.min(bw - cw - 12, ((p.xPct ?? (12 + idx * 18)) / 100) * (bw - cw)));
+          const y = Math.max(12, Math.min(bh - ch - 40, ((p.yPct ?? (16 + (idx % 2) * 28)) / 100) * (bh - ch - 30)));
+          const rot = p.rot ?? ((idx % 2 === 0 ? -1 : 1) * (4 + idx * 2));
+
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.transform = `rotate(${rot}deg)`;
+          el.style.zIndex = String(5 + idx);
+          el.innerHTML = `
+            <div class="polaroid-img" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
+              ${p.image ? `<img src="${p.image}" alt="${esc(p.caption)}"/>` : `<span>${esc(p.caption)}</span>`}
+            </div>
+            <div class="polaroid-cap">${esc(p.caption)}</div>
+            <div class="polaroid-date">${esc(p.date || '')}</div>
+          `;
+
+          attachPolaroidDrag(el, p, rot);
+          board.insertBefore(el, hint);
+        });
+      };
+
+      const attachPolaroidDrag = (el, data, rot) => {
+        let dragging = false;
+        let startX = 0, startY = 0, origX = 0, origY = 0;
+        let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          momentumItems.delete(el);
+          el.setPointerCapture(e.pointerId);
+          el.style.zIndex = String(++topZ);
+          startX = e.clientX;
+          startY = e.clientY;
+          origX = parseFloat(el.style.left) || 0;
+          origY = parseFloat(el.style.top) || 0;
+          lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+          vx = 0; vy = 0;
+          el.style.transform = `rotate(${rot * 0.4}deg) scale(1.04)`;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const board = $('#polaroid-board');
+          const maxX = Math.max(0, board.clientWidth - el.offsetWidth - 8);
+          const maxY = Math.max(0, board.clientHeight - el.offsetHeight - 8);
+          const nx = Math.max(8, Math.min(maxX, origX + (e.clientX - startX)));
+          const ny = Math.max(8, Math.min(maxY, origY + (e.clientY - startY)));
+          el.style.left = `${nx}px`;
+          el.style.top = `${ny}px`;
+
+          const now = performance.now();
+          const dt = Math.max(8, now - lastT);
+          vx = ((e.clientX - lastX) / dt) * 16;
+          vy = ((e.clientY - lastY) / dt) * 16;
+          lastX = e.clientX; lastY = e.clientY; lastT = now;
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          el.style.transform = `rotate(${rot}deg) scale(1)`;
+          const speed = Math.hypot(vx, vy);
+          if (speed > 1.2) {
+            momentumItems.set(el, { vx: Math.max(-28, Math.min(28, vx)), vy: Math.max(-28, Math.min(28, vy)), data, rot });
+          } else {
+            persistPolaroidPos(el, data);
+          }
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      };
+
+      const persistPolaroidPos = (el, data) => {
+        const board = $('#polaroid-board');
+        const availW = Math.max(1, board.clientWidth - el.offsetWidth);
+        const availH = Math.max(1, board.clientHeight - el.offsetHeight - 30);
+        data.xPct = Math.round(((parseFloat(el.style.left) || 0) / availW) * 100);
+        data.yPct = Math.round(((parseFloat(el.style.top) || 0) / availH) * 100);
+        saveState();
+      };
+
+      const tickPolaroidPhysics = () => {
+        if (momentumItems.size) {
+          const board = $('#polaroid-board');
+          const bw = board.clientWidth;
+          const bh = board.clientHeight;
+          momentumItems.forEach((m, el) => {
+            let x = (parseFloat(el.style.left) || 0) + m.vx;
+            let y = (parseFloat(el.style.top) || 0) + m.vy;
+            const maxX = Math.max(8, bw - el.offsetWidth - 8);
+            const maxY = Math.max(8, bh - el.offsetHeight - 8);
+            if (x < 8) { x = 8; m.vx *= -0.58; }
+            if (x > maxX) { x = maxX; m.vx *= -0.58; }
+            if (y < 8) { y = 8; m.vy *= -0.58; }
+            if (y > maxY) { y = maxY; m.vy *= -0.58; }
+            m.vx *= 0.92;
+            m.vy *= 0.92;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            if (Math.hypot(m.vx, m.vy) < 0.25) {
+              momentumItems.delete(el);
+              persistPolaroidPos(el, m.data);
+            }
+          });
+        }
+        requestAnimationFrame(tickPolaroidPhysics);
+      };
+
+      /* ================== MODALS ================== */
+      const openWorkModal = (id) => {
+        const w = (state.works || []).find(item => item.id === id);
+        if (!w) return;
+        const demo = safeUrl(w.demoUrl);
+        const repo = safeUrl(w.repoUrl);
+        $('#work-modal-body').innerHTML = `
+          ${w.image
+            ? `<img class="modal-cover" src="${w.image}" alt="${esc(w.title)}"/>`
+            : `<div class="modal-cover" style="display:grid;place-items:center;background:${GRADIENTS[0]};font-family:var(--font-display);font-size:1.8rem;padding:24px;text-align:center;">${esc(w.title)}</div>`}
+          <div class="modal-content">
+            <div class="car-cat-row" style="margin-bottom:8px;"><span>${esc(w.category)}</span><span>${esc(w.year)}</span></div>
+            <h3>${esc(w.title)}</h3>
+            <p>${esc(w.desc)}</p>
+            <div class="tag-row" style="margin:16px 0;">${(w.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+              ${demo ? `<a class="btn btn-primary btn-sm" href="${esc(demo)}" target="_blank" rel="noopener">Lihat Live Demo</a>` : ''}
+              ${repo ? `<a class="btn btn-sm" href="${esc(repo)}" target="_blank" rel="noopener">Source Code</a>` : ''}
+            </div>
+          </div>
+        `;
+        $('#work-modal').classList.add('is-open');
+      };
+
+      const openCertModal = (id) => {
+        const c = (state.certificates || []).find(item => item.id === id);
+        if (!c) return;
+        const verify = safeUrl(c.url);
+        $('#cert-modal-body').innerHTML = `
+          ${c.image
+            ? `<img class="modal-cover" style="height:auto;max-height:460px;object-fit:contain;background:#030916;" src="${c.image}" alt="${esc(c.title)}"/>`
+            : `<div class="modal-cover" style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:${GRADIENTS[1]};padding:30px;text-align:center;"><span class="cert-seal">Certificate Preview</span><div style="font-family:var(--font-display);font-size:1.5rem;">${esc(c.title)}</div></div>`}
+          <div class="modal-content">
+            <h3>${esc(c.title)}</h3>
+            <p>${esc(c.issuer)} · ${esc(c.date)}</p>
+            ${verify ? `<a class="btn btn-primary btn-sm" href="${esc(verify)}" target="_blank" rel="noopener">Verifikasi Kredensial</a>` : ''}
+          </div>
+        `;
+        $('#cert-modal').classList.add('is-open');
+      };
+
+      const renderAll = () => {
+        applyTheme();
+        renderProfile();
+        renderJourney();
+        renderAchievements();
+        renderCertificates();
+        renderCarousel();
+        renderWorksGrid();
+        renderPolaroids();
+      };
+
+      /* ================== STUDIO EDIT PERSONAL DRAWER ================== */
+      let activeTab = 'profile';
+      let editingId = null;
+
+      const openEditor = (tab = 'profile', startNew = false) => {
+        activeTab = tab;
+        editingId = startNew ? '__new__' : null;
+        $('#edit-overlay').classList.add('is-open');
+        $('#edit-drawer').classList.add('is-open');
+        document.body.classList.add('no-scroll');
+        renderEditor();
+      };
+
+      const closeEditor = () => {
+        $('#edit-overlay').classList.remove('is-open');
+        $('#edit-drawer').classList.remove('is-open');
+        document.body.classList.remove('no-scroll');
+      };
+
+      const renderEditor = () => {
+        $$('#edit-tabs .e-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+        const body = $('#edit-body');
+
+        if (activeTab === 'profile') renderProfileEditor(body);
+        else if (activeTab === 'works') renderWorksEditor(body);
+        else if (activeTab === 'journey') renderJourneyEditor(body);
+        else if (activeTab === 'achievements') renderAchievementsEditor(body);
+        else if (activeTab === 'certificates') renderCertificatesEditor(body);
+        else if (activeTab === 'polaroids') renderPolaroidsEditor(body);
+        else if (activeTab === 'backup') renderBackupEditor(body);
+      };
+
+      let profileSaveTimer;
+      const bindProfileInput = (id, key) => {
+        const el = $(`#${id}`);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.profile[key] = el.value;
+          renderProfile();
+          clearTimeout(profileSaveTimer);
+          profileSaveTimer = setTimeout(saveState, 300);
+        });
+      };
+
+      const renderProfileEditor = (body) => {
+        const p = state.profile;
+        const swatches = ['#0ea5e9', '#38bdf8', '#2563eb', '#06b6d4', '#6366f1', '#1d4ed8'];
+        body.innerHTML = `
+          <div class="f-row">
+            <div class="f-group"><label class="f-label">Nama Besar Hero</label><input class="f-input" id="ep-first" value="${esc(p.firstName)}"/></div>
+            <div class="f-group"><label class="f-label">Nama Lengkap</label><input class="f-input" id="ep-full" value="${esc(p.fullName)}"/></div>
+          </div>
+          <div class="f-group"><label class="f-label">Label / Peran Singkat</label><input class="f-input" id="ep-role" value="${esc(p.roleBadge)}"/></div>
+          <div class="f-group"><label class="f-label">Bio / Deskripsi Hero</label><textarea class="f-textarea" id="ep-sub">${esc(p.subtitle)}</textarea></div>
+          <div class="f-group"><label class="f-label">Lokasi</label><input class="f-input" id="ep-loc" value="${esc(p.location)}"/></div>
+
+          <div class="f-group">
+            <label class="f-label">Foto Profil / Potret (PNG transparan sangat keren!)</label>
+            <div class="img-uploader">
+              <img class="img-preview" id="ep-portrait-prev" src="${p.portrait || ''}" style="${p.portrait ? '' : 'opacity:0.25;'}" alt="prev"/>
+              <input type="file" id="ep-portrait-file" accept="image/*" style="font-size:12px;color:var(--muted);max-width:210px;"/>
+              ${p.portrait ? '<button class="btn btn-sm btn-danger" id="ep-portrait-del" type="button">Hapus Foto</button>' : ''}
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label">Warna Aksen Biru</label>
+            <div class="swatch-row">
+              ${swatches.map(c => `<button type="button" class="swatch ${state.settings.accent === c ? 'active' : ''}" data-color="${c}" style="background:${c};" title="${c}"></button>`).join('')}
+              <input type="color" id="ep-accent-picker" value="${esc(state.settings.accent || '#0ea5e9')}" style="width:36px;height:30px;border:0;background:none;cursor:pointer;"/>
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid rgba(255,255,255,0.08);margin:18px 0;"/>
+          <div class="f-group"><label class="f-label">Judul Bagian Kontak</label><input class="f-input" id="ep-ch" value="${esc(p.contactHeading)}"/></div>
+          <div class="f-group"><label class="f-label">Deskripsi Kontak</label><textarea class="f-textarea" id="ep-cd">${esc(p.contactDesc)}</textarea></div>
+          <div class="f-row">
+            <div class="f-group"><label class="f-label">Email</label><input class="f-input" id="ep-email" value="${esc(p.email)}"/></div>
+            <div class="f-group"><label class="f-label">Link WhatsApp</label><input class="f-input" id="ep-wa" value="${esc(p.whatsapp)}"/></div>
+          </div>
+          <div class="f-row">
+            <div class="f-group"><label class="f-label">Link Instagram</label><input class="f-input" id="ep-ig" value="${esc(p.instagram)}"/></div>
+            <div class="f-group"><label class="f-label">Link LinkedIn</label><input class="f-input" id="ep-li" value="${esc(p.linkedin)}"/></div>
+          </div>
+          <div class="f-group"><label class="f-label">Link GitHub</label><input class="f-input" id="ep-gh" value="${esc(p.github)}"/></div>
+        `;
+
+        bindProfileInput('ep-first', 'firstName');
+        bindProfileInput('ep-full', 'fullName');
+        bindProfileInput('ep-role', 'roleBadge');
+        bindProfileInput('ep-sub', 'subtitle');
+        bindProfileInput('ep-loc', 'location');
+        bindProfileInput('ep-ch', 'contactHeading');
+        bindProfileInput('ep-cd', 'contactDesc');
+        bindProfileInput('ep-email', 'email');
+        bindProfileInput('ep-wa', 'whatsapp');
+        bindProfileInput('ep-ig', 'instagram');
+        bindProfileInput('ep-li', 'linkedin');
+        bindProfileInput('ep-gh', 'github');
+
+        $$('.swatch', body).forEach(s => s.addEventListener('click', () => {
+          state.settings.accent = s.dataset.color;
+          applyTheme(); saveState(); renderProfileEditor(body);
+        }));
+        $('#ep-accent-picker', body).addEventListener('input', (e) => {
+          state.settings.accent = e.target.value;
+          applyTheme(); saveState();
+        });
+        $('#ep-portrait-file', body).addEventListener('change', async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            state.profile.portrait = await compressImage(f, 700, true);
+            saveState(); renderProfile(); renderProfileEditor(body);
+            showToast('Foto profil berhasil diperbarui!');
+          } catch { showToast('Gagal memuat gambar.'); }
+        });
+        const delBtn = $('#ep-portrait-del', body);
+        if (delBtn) delBtn.addEventListener('click', () => {
+          state.profile.portrait = ''; saveState(); renderProfile(); renderProfileEditor(body);
+        });
+      };
+
+      const renderWorksEditor = (body) => {
+        const current = editingId && editingId !== '__new__'
+          ? state.works.find(w => w.id === editingId)
+          : (editingId === '__new__' ? { id: uid('w'), title: '', category: 'Web', year: String(new Date().getFullYear()), featured: true, desc: '', tags: [], demoUrl: '', repoUrl: '', image: '' } : null);
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:14px;">Daftar Karya (${state.works.length})</strong>
+            <button class="btn btn-sm btn-primary" id="ew-add" type="button">+ Tambah Karya</button>
+          </div>
+          ${current ? `
+            <div class="e-form-box">
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Judul Karya</label><input class="f-input" id="ew-title" value="${esc(current.title)}"/></div>
+                <div class="f-group"><label class="f-label">Kategori</label><input class="f-input" id="ew-cat" value="${esc(current.category)}" placeholder="Web / Desain / AI"/></div>
+              </div>
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Tahun</label><input class="f-input" id="ew-year" value="${esc(current.year)}"/></div>
+                <div class="f-group" style="display:flex;align-items:flex-end;padding-bottom:10px;">
+                  <label class="f-check"><input type="checkbox" id="ew-feat" ${current.featured ? 'checked' : ''}/> Tampil di Carousel 3D</label>
+                </div>
+              </div>
+              <div class="f-group"><label class="f-label">Deskripsi</label><textarea class="f-textarea" id="ew-desc">${esc(current.desc)}</textarea></div>
+              <div class="f-group"><label class="f-label">Tags (pisahkan dengan koma)</label><input class="f-input" id="ew-tags" value="${esc((current.tags || []).join(', '))}" placeholder="HTML, CSS, AI"/></div>
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Link Live Demo</label><input class="f-input" id="ew-demo" value="${esc(current.demoUrl)}"/></div>
+                <div class="f-group"><label class="f-label">Link Source / Repo</label><input class="f-input" id="ew-repo" value="${esc(current.repoUrl)}"/></div>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Gambar Thumbnail</label>
+                <div class="img-uploader">
+                  <img class="img-preview" id="ew-img-prev" src="${current.image || ''}" style="${current.image ? '' : 'opacity:0.25;'}" alt=""/>
+                  <input type="file" id="ew-img-file" accept="image/*" style="font-size:12px;color:var(--muted);max-width:200px;"/>
+                  ${current.image ? '<button class="btn btn-sm btn-danger" id="ew-img-del" type="button">Hapus</button>' : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" id="ew-cancel" type="button">Batal</button>
+                <button class="btn btn-sm btn-primary" id="ew-save" type="button">Simpan</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="e-item-list">
+            ${state.works.map(w => `
+              <div class="e-item">
+                <div class="e-item-info">
+                  <strong>${esc(w.title)}${w.featured ? ' ★' : ''}</strong>
+                  <span>${esc(w.category)} · ${esc(w.year)}</span>
+                </div>
+                <div class="e-item-actions">
+                  <button class="btn btn-sm btn-ghost" data-edit="${esc(w.id)}">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-del="${esc(w.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        $('#ew-add').addEventListener('click', () => { editingId = '__new__'; renderWorksEditor(body); });
+        if (current) {
+          let pendingImg = current.image || '';
+          $('#ew-img-file').addEventListener('change', async (e) => {
+            if (!e.target.files[0]) return;
+            pendingImg = await compressImage(e.target.files[0], 820);
+            $('#ew-img-prev').src = pendingImg; $('#ew-img-prev').style.opacity = '1';
+          });
+          const dImg = $('#ew-img-del');
+          if (dImg) dImg.addEventListener('click', () => { pendingImg = ''; $('#ew-img-prev').src = ''; $('#ew-img-prev').style.opacity = '0.25'; });
+          $('#ew-cancel').addEventListener('click', () => { editingId = null; renderWorksEditor(body); });
+          $('#ew-save').addEventListener('click', () => {
+            const title = $('#ew-title').value.trim();
+            if (!title) return showToast('Judul karya wajib diisi.');
+            const obj = {
+              id: current.id,
+              title,
+              category: $('#ew-cat').value.trim() || 'Web',
+              year: $('#ew-year').value.trim() || String(new Date().getFullYear()),
+              featured: $('#ew-feat').checked,
+              desc: $('#ew-desc').value.trim(),
+              tags: $('#ew-tags').value.split(',').map(s => s.trim()).filter(Boolean),
+              demoUrl: $('#ew-demo').value.trim(),
+              repoUrl: $('#ew-repo').value.trim(),
+              image: pendingImg
+            };
+            const idx = state.works.findIndex(x => x.id === current.id);
+            if (idx >= 0) state.works[idx] = obj; else state.works.unshift(obj);
+            editingId = null; saveState(); renderCarousel(); renderWorksGrid(); renderWorksEditor(body);
+            showToast('Karya tersimpan!');
+          });
+        }
+        $$('[data-edit]', body).forEach(b => b.addEventListener('click', () => { editingId = b.dataset.edit; renderWorksEditor(body); }));
+        $$('[data-del]', body).forEach(b => b.addEventListener('click', () => {
+          state.works = state.works.filter(x => x.id !== b.dataset.del);
+          saveState(); renderCarousel(); renderWorksGrid(); renderWorksEditor(body); showToast('Karya dihapus.');
+        }));
+      };
+
+      const renderJourneyEditor = (body) => {
+        const current = editingId && editingId !== '__new__'
+          ? state.journey.find(j => j.id === editingId)
+          : (editingId === '__new__' ? { id: uid('j'), year: '2026', title: '', org: '', desc: '' } : null);
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:14px;">Timeline Perjalanan (${state.journey.length})</strong>
+            <button class="btn btn-sm btn-primary" id="ej-add" type="button">+ Tambah</button>
+          </div>
+          ${current ? `
+            <div class="e-form-box">
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Tahun / Periode</label><input class="f-input" id="ej-year" value="${esc(current.year)}"/></div>
+                <div class="f-group"><label class="f-label">Organisasi / Tempat</label><input class="f-input" id="ej-org" value="${esc(current.org)}"/></div>
+              </div>
+              <div class="f-group"><label class="f-label">Judul Fase</label><input class="f-input" id="ej-title" value="${esc(current.title)}"/></div>
+              <div class="f-group"><label class="f-label">Deskripsi</label><textarea class="f-textarea" id="ej-desc">${esc(current.desc)}</textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" id="ej-cancel" type="button">Batal</button>
+                <button class="btn btn-sm btn-primary" id="ej-save" type="button">Simpan</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="e-item-list">
+            ${state.journey.map(j => `
+              <div class="e-item">
+                <div class="e-item-info"><strong>${esc(j.title)}</strong><span>${esc(j.year)} · ${esc(j.org)}</span></div>
+                <div class="e-item-actions">
+                  <button class="btn btn-sm btn-ghost" data-edit="${esc(j.id)}">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-del="${esc(j.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        $('#ej-add').addEventListener('click', () => { editingId = '__new__'; renderJourneyEditor(body); });
+        if (current) {
+          $('#ej-cancel').addEventListener('click', () => { editingId = null; renderJourneyEditor(body); });
+          $('#ej-save').addEventListener('click', () => {
+            const title = $('#ej-title').value.trim();
+            if (!title) return showToast('Judul wajib diisi.');
+            const obj = { id: current.id, year: $('#ej-year').value.trim(), org: $('#ej-org').value.trim(), title, desc: $('#ej-desc').value.trim() };
+            const idx = state.journey.findIndex(x => x.id === current.id);
+            if (idx >= 0) state.journey[idx] = obj; else state.journey.unshift(obj);
+            editingId = null; saveState(); renderJourney(); renderJourneyEditor(body); showToast('Perjalanan tersimpan!');
+          });
+        }
+        $$('[data-edit]', body).forEach(b => b.addEventListener('click', () => { editingId = b.dataset.edit; renderJourneyEditor(body); }));
+        $$('[data-del]', body).forEach(b => b.addEventListener('click', () => {
+          state.journey = state.journey.filter(x => x.id !== b.dataset.del);
+          saveState(); renderJourney(); renderJourneyEditor(body);
+        }));
+      };
+
+      const renderAchievementsEditor = (body) => {
+        const current = editingId && editingId !== '__new__'
+          ? state.achievements.find(a => a.id === editingId)
+          : (editingId === '__new__' ? { id: uid('a'), year: '2026', badge: 'Award', icon: '🏆', title: '', issuer: '', desc: '' } : null);
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:14px;">Prestasi (${state.achievements.length})</strong>
+            <button class="btn btn-sm btn-primary" id="ea-add" type="button">+ Tambah</button>
+          </div>
+          ${current ? `
+            <div class="e-form-box">
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Ikon Emoji</label><input class="f-input" id="ea-icon" value="${esc(current.icon)}"/></div>
+                <div class="f-group"><label class="f-label">Tahun</label><input class="f-input" id="ea-year" value="${esc(current.year)}"/></div>
+              </div>
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Label Badge</label><input class="f-input" id="ea-badge" value="${esc(current.badge)}"/></div>
+                <div class="f-group"><label class="f-label">Penyelenggara</label><input class="f-input" id="ea-issuer" value="${esc(current.issuer)}"/></div>
+              </div>
+              <div class="f-group"><label class="f-label">Judul Prestasi</label><input class="f-input" id="ea-title" value="${esc(current.title)}"/></div>
+              <div class="f-group"><label class="f-label">Deskripsi</label><textarea class="f-textarea" id="ea-desc">${esc(current.desc)}</textarea></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" id="ea-cancel" type="button">Batal</button>
+                <button class="btn btn-sm btn-primary" id="ea-save" type="button">Simpan</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="e-item-list">
+            ${state.achievements.map(a => `
+              <div class="e-item">
+                <div class="e-item-info"><strong>${esc(a.icon)} ${esc(a.title)}</strong><span>${esc(a.issuer)} · ${esc(a.year)}</span></div>
+                <div class="e-item-actions">
+                  <button class="btn btn-sm btn-ghost" data-edit="${esc(a.id)}">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-del="${esc(a.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        $('#ea-add').addEventListener('click', () => { editingId = '__new__'; renderAchievementsEditor(body); });
+        if (current) {
+          $('#ea-cancel').addEventListener('click', () => { editingId = null; renderAchievementsEditor(body); });
+          $('#ea-save').addEventListener('click', () => {
+            const title = $('#ea-title').value.trim();
+            if (!title) return showToast('Judul wajib diisi.');
+            const obj = { id: current.id, icon: $('#ea-icon').value.trim() || '🏆', year: $('#ea-year').value.trim(), badge: $('#ea-badge').value.trim(), issuer: $('#ea-issuer').value.trim(), title, desc: $('#ea-desc').value.trim() };
+            const idx = state.achievements.findIndex(x => x.id === current.id);
+            if (idx >= 0) state.achievements[idx] = obj; else state.achievements.unshift(obj);
+            editingId = null; saveState(); renderAchievements(); renderAchievementsEditor(body); showToast('Prestasi tersimpan!');
+          });
+        }
+        $$('[data-edit]', body).forEach(b => b.addEventListener('click', () => { editingId = b.dataset.edit; renderAchievementsEditor(body); }));
+        $$('[data-del]', body).forEach(b => b.addEventListener('click', () => {
+          state.achievements = state.achievements.filter(x => x.id !== b.dataset.del);
+          saveState(); renderAchievements(); renderAchievementsEditor(body);
+        }));
+      };
+
+      const renderCertificatesEditor = (body) => {
+        const current = editingId && editingId !== '__new__'
+          ? state.certificates.find(c => c.id === editingId)
+          : (editingId === '__new__' ? { id: uid('c'), title: '', issuer: '', date: '2026', url: '', image: '' } : null);
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:14px;">Sertifikat (${state.certificates.length})</strong>
+            <button class="btn btn-sm btn-primary" id="ec-add" type="button">+ Tambah</button>
+          </div>
+          ${current ? `
+            <div class="e-form-box">
+              <div class="f-group"><label class="f-label">Judul Sertifikat</label><input class="f-input" id="ec-title" value="${esc(current.title)}"/></div>
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Penerbit</label><input class="f-input" id="ec-issuer" value="${esc(current.issuer)}"/></div>
+                <div class="f-group"><label class="f-label">Tanggal / Tahun</label><input class="f-input" id="ec-date" value="${esc(current.date)}"/></div>
+              </div>
+              <div class="f-group"><label class="f-label">Link Verifikasi (opsional)</label><input class="f-input" id="ec-url" value="${esc(current.url)}"/></div>
+              <div class="f-group">
+                <label class="f-label">Scan / Gambar Sertifikat</label>
+                <div class="img-uploader">
+                  <img class="img-preview" id="ec-img-prev" src="${current.image || ''}" style="${current.image ? '' : 'opacity:0.25;'}" alt=""/>
+                  <input type="file" id="ec-img-file" accept="image/*" style="font-size:12px;color:var(--muted);max-width:200px;"/>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" id="ec-cancel" type="button">Batal</button>
+                <button class="btn btn-sm btn-primary" id="ec-save" type="button">Simpan</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="e-item-list">
+            ${state.certificates.map(c => `
+              <div class="e-item">
+                <div class="e-item-info"><strong>${esc(c.title)}</strong><span>${esc(c.issuer)} · ${esc(c.date)}</span></div>
+                <div class="e-item-actions">
+                  <button class="btn btn-sm btn-ghost" data-edit="${esc(c.id)}">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-del="${esc(c.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        $('#ec-add').addEventListener('click', () => { editingId = '__new__'; renderCertificatesEditor(body); });
+        if (current) {
+          let pendingImg = current.image || '';
+          $('#ec-img-file').addEventListener('change', async (e) => {
+            if (!e.target.files[0]) return;
+            pendingImg = await compressImage(e.target.files[0], 900);
+            $('#ec-img-prev').src = pendingImg; $('#ec-img-prev').style.opacity = '1';
+          });
+          $('#ec-cancel').addEventListener('click', () => { editingId = null; renderCertificatesEditor(body); });
+          $('#ec-save').addEventListener('click', () => {
+            const title = $('#ec-title').value.trim();
+            if (!title) return showToast('Judul wajib diisi.');
+            const obj = { id: current.id, title, issuer: $('#ec-issuer').value.trim(), date: $('#ec-date').value.trim(), url: $('#ec-url').value.trim(), image: pendingImg };
+            const idx = state.certificates.findIndex(x => x.id === current.id);
+            if (idx >= 0) state.certificates[idx] = obj; else state.certificates.unshift(obj);
+            editingId = null; saveState(); renderCertificates(); renderCertificatesEditor(body); showToast('Sertifikat tersimpan!');
+          });
+        }
+        $$('[data-edit]', body).forEach(b => b.addEventListener('click', () => { editingId = b.dataset.edit; renderCertificatesEditor(body); }));
+        $$('[data-del]', body).forEach(b => b.addEventListener('click', () => {
+          state.certificates = state.certificates.filter(x => x.id !== b.dataset.del);
+          saveState(); renderCertificates(); renderCertificatesEditor(body);
+        }));
+      };
+
+      const renderPolaroidsEditor = (body) => {
+        const current = editingId && editingId !== '__new__'
+          ? state.polaroids.find(p => p.id === editingId)
+          : (editingId === '__new__' ? { id: uid('p'), caption: '', date: '2026', image: '', xPct: Math.round(15 + Math.random() * 60), yPct: Math.round(15 + Math.random() * 45), rot: Math.round(-10 + Math.random() * 20) } : null);
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:14px;">Foto Galeri Polaroid (${state.polaroids.length})</strong>
+            <button class="btn btn-sm btn-primary" id="eg-add" type="button">+ Tambah Foto</button>
+          </div>
+          ${current ? `
+            <div class="e-form-box">
+              <div class="f-row">
+                <div class="f-group"><label class="f-label">Caption</label><input class="f-input" id="eg-cap" value="${esc(current.caption)}"/></div>
+                <div class="f-group"><label class="f-label">Tanggal</label><input class="f-input" id="eg-date" value="${esc(current.date)}"/></div>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Upload Foto</label>
+                <div class="img-uploader">
+                  <img class="img-preview" id="eg-img-prev" src="${current.image || ''}" style="${current.image ? '' : 'opacity:0.25;'}" alt=""/>
+                  <input type="file" id="eg-img-file" accept="image/*" style="font-size:12px;color:var(--muted);max-width:200px;"/>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" id="eg-cancel" type="button">Batal</button>
+                <button class="btn btn-sm btn-primary" id="eg-save" type="button">Simpan</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="e-item-list">
+            ${state.polaroids.map(p => `
+              <div class="e-item">
+                <div class="e-item-info"><strong>${esc(p.caption)}</strong><span>${esc(p.date)}</span></div>
+                <div class="e-item-actions">
+                  <button class="btn btn-sm btn-ghost" data-edit="${esc(p.id)}">Edit</button>
+                  <button class="btn btn-sm btn-danger" data-del="${esc(p.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        $('#eg-add').addEventListener('click', () => { editingId = '__new__'; renderPolaroidsEditor(body); });
+        if (current) {
+          let pendingImg = current.image || '';
+          $('#eg-img-file').addEventListener('change', async (e) => {
+            if (!e.target.files[0]) return;
+            pendingImg = await compressImage(e.target.files[0], 680);
+            $('#eg-img-prev').src = pendingImg; $('#eg-img-prev').style.opacity = '1';
+          });
+          $('#eg-cancel').addEventListener('click', () => { editingId = null; renderPolaroidsEditor(body); });
+          $('#eg-save').addEventListener('click', () => {
+            const caption = $('#eg-cap').value.trim();
+            if (!caption) return showToast('Caption wajib diisi.');
+            const obj = { ...current, caption, date: $('#eg-date').value.trim(), image: pendingImg };
+            const idx = state.polaroids.findIndex(x => x.id === current.id);
+            if (idx >= 0) state.polaroids[idx] = obj; else state.polaroids.push(obj);
+            editingId = null; saveState(); renderPolaroids(); renderPolaroidsEditor(body); showToast('Foto tersimpan!');
+          });
+        }
+        $$('[data-edit]', body).forEach(b => b.addEventListener('click', () => { editingId = b.dataset.edit; renderPolaroidsEditor(body); }));
+        $$('[data-del]', body).forEach(b => b.addEventListener('click', () => {
+          state.polaroids = state.polaroids.filter(x => x.id !== b.dataset.del);
+          saveState(); renderPolaroids(); renderPolaroidsEditor(body);
+        }));
+      };
+
+      const renderBackupEditor = (body) => {
+        body.innerHTML = `
+          <div class="backup-card">
+            <h4>Download <code>index.html</code> Siap Pakai</h4>
+            <p>Unduh versi final portofolio yang sudah berisi semua data &amp; foto editanmu untuk langsung di-upload ke Netlify, Vercel, atau GitHub Pages.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="eb-dl-clean" type="button">Download (Mode Publik Bersih)</button>
+              <button class="btn btn-sm" id="eb-dl-edit" type="button">Download (Dengan Tombol Edit)</button>
+            </div>
+          </div>
+
+          <div class="backup-card">
+            <h4>Mode Bersih (Sembunyikan Tombol Edit)</h4>
+            <p>Aktifkan untuk melihat tampilan final seperti pengunjung. Tekan <strong>Ctrl + Shift + E</strong> atau <strong>klik 3x</strong> teks copyright di footer untuk membuka editor lagi.</p>
+            <label class="f-check"><input type="checkbox" id="eb-clean" ${state.settings.cleanMode ? 'checked' : ''}/> Aktifkan Mode Bersih sekarang</label>
+          </div>
+
+          <div class="backup-card">
+            <h4>Backup / Restore JSON</h4>
+            <p>Simpan cadangan seluruh datamu sebagai file JSON atau muat kembali kapan saja.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-sm" id="eb-export-json" type="button">Export JSON</button>
+              <label class="btn btn-sm btn-ghost" style="cursor:pointer;">Import JSON<input type="file" id="eb-import-json" accept="application/json" style="display:none;"/></label>
+            </div>
+          </div>
+
+          <div class="backup-card" style="border-color:rgba(239,68,68,0.28);">
+            <h4>Reset Data</h4>
+            <p>Kembalikan seluruh teks dan daftar portofolio ke contoh awal.</p>
+            <button class="btn btn-sm btn-danger" id="eb-reset" type="button">Reset ke Default</button>
+          </div>
+        `;
+
+        $('#eb-clean').addEventListener('change', (e) => {
+          state.settings.cleanMode = e.target.checked;
+          applyTheme(); saveState();
+          if (state.settings.cleanMode) {
+            closeEditor();
+            showToast('Mode Bersih aktif! Tekan Ctrl+Shift+E untuk edit lagi.');
+          }
+        });
+
+        $('#eb-dl-clean').addEventListener('click', () => exportStandaloneHtml(true));
+        $('#eb-dl-edit').addEventListener('click', () => exportStandaloneHtml(false));
+
+        $('#eb-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'portfolio-backup.json'; a.click();
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON diunduh!');
+        });
+
+        $('#eb-import-json').addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(r.result);
+              state = { ...state, ...parsed };
+              saveState(); renderAll(); renderEditor();
+              showToast('Data berhasil di-import!');
+            } catch { showToast('File JSON tidak valid.'); }
+          };
+          r.readAsText(f);
+        });
+
+        $('#eb-reset').addEventListener('click', () => {
+          if (!confirm('Reset semua data kembali ke awal?')) return;
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        });
+      };
+
+      const exportStandaloneHtml = (forceClean) => {
+        const exportData = structuredClone(state);
+        exportData.seedUpdatedAt = new Date().toISOString();
+        exportData.settings.cleanMode = forceClean;
+
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector('#edit-overlay')?.classList.remove('is-open');
+        clone.querySelector('#edit-drawer')?.classList.remove('is-open');
+        clone.querySelector('#work-modal')?.classList.remove('is-open');
+        clone.querySelector('#cert-modal')?.classList.remove('is-open');
+        clone.querySelector('body')?.classList.remove('no-scroll');
+        clone.querySelector('body')?.classList.toggle('clean-mode', forceClean);
+        const intro = clone.querySelector('#intro-screen');
+        if (intro) intro.classList.remove('is-done');
+        const tw = clone.querySelector('#toast-wrap');
+        if (tw) tw.innerHTML = '';
+
+        // Clear rendered dynamic areas so exported HTML stays ultra clean
+        ['#journey-items', '#achievements-grid', '#certs-track', '#carousel-stage', '#carousel-dots', '#work-filters', '#works-grid', '#edit-body'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+
+        const seedNode = clone.querySelector('#portfolio-seed');
+        if (seedNode) {
+          seedNode.textContent = '\n  ' + JSON.stringify(exportData, null, 2).replace(/</g, '\\u003c') + '\n  ';
+        }
+
+        const htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'index.html'; a.click();
+        URL.revokeObjectURL(url);
+        showToast(forceClean ? 'index.html (Mode Publik Bersih) siap deploy!' : 'index.html berhasil diunduh!');
+      };
+
+      /* ================== 3D TECH BACKGROUND ENGINE ================== */
+      const canvas3d = $('#tech3d-bg');
+      const ctx3d = canvas3d.getContext('2d');
+      let W = 0, H = 0, dpr = 1;
+      let mouseNX = 0, mouseNY = 0, targetMX = 0, targetMY = 0;
+
+      const resize3D = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas3d.width = Math.round(W * dpr);
+        canvas3d.height = Math.round(H * dpr);
+        canvas3d.style.width = W + 'px';
+        canvas3d.style.height = H + 'px';
+        ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const project = (x, y, z, fov = 560) => {
+        const s = fov / (fov + z);
+        return { x: W / 2 + x * s, y: H / 2 + y * s, s };
+      };
+      const rotX = (p, a) => ({ x: p.x, y: p.y * Math.cos(a) - p.z * Math.sin(a), z: p.y * Math.sin(a) + p.z * Math.cos(a) });
+      const rotY = (p, a) => ({ x: p.x * Math.cos(a) + p.z * Math.sin(a), y: p.y, z: -p.x * Math.sin(a) + p.z * Math.cos(a) });
+
+      // Pre-seeded 3D nodes for Neural Grid
+      const neuralNodes = Array.from({ length: 42 }, () => ({
+        x: (Math.random() - 0.5) * 1050,
+        y: (Math.random() - 0.5) * 560,
+        z: Math.random() * 680 + 80,
+        sp: 0.4 + Math.random() * 0.8,
+        r: 1.8 + Math.random() * 2.2
+      }));
+
+      // Octahedron wireframe core
+      const octVerts = [
+        { x: 0, y: -120, z: 0 }, { x: 110, y: 0, z: 0 }, { x: 0, y: 0, z: 110 },
+        { x: -110, y: 0, z: 0 }, { x: 0, y: 0, z: -110 }, { x: 0, y: 120, z: 0 }
+      ];
+      const octEdges = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
+
+      // Fibonacci Sphere points for Cyber Core
+      const spherePts = Array.from({ length: 130 }, (_, i) => {
+        const y = 1 - (i / 129) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+        return { x: Math.cos(theta) * r * 175, y: y * 175, z: Math.sin(theta) * r * 175 };
+      });
+
+      // Warp streaks for Data Warp
+      const warpStars = Array.from({ length: 160 }, () => ({
+        x: (Math.random() - 0.5) * 1600,
+        y: (Math.random() - 0.5) * 1000,
+        z: Math.random() * 1100 + 20
+      }));
+
+      let simTime = 0;
+      let lastFrame = performance.now();
+
+      const drawNeuralGrid = (t, col, col2) => {
+        const scrollShift = window.scrollY * 0.14;
+        const cols = 16, rows = 16, gap = 92;
+        const offsetZ = ((t * 75) % gap);
+        ctx3d.lineWidth = 1;
+
+        for (let r = 0; r < rows; r++) {
+          ctx3d.beginPath();
+          let started = false;
+          for (let c = -cols / 2; c <= cols / 2; c++) {
+            const wx = c * gap;
+            const wz = r * gap - offsetZ + 90;
+            if (wz < 40) continue;
+            const wave = Math.sin(c * 0.45 + t * 1.4) * 24 + Math.cos(r * 0.5 - t * 1.2) * 18;
+            const pr = project(wx - mouseNX * 60, 210 + wave - scrollShift * 0.2 - mouseNY * 28, wz, 520);
+            if (!started) { ctx3d.moveTo(pr.x, pr.y); started = true; }
+            else ctx3d.lineTo(pr.x, pr.y);
+          }
+          const alpha = (1 - r / rows) * (0.28 + engineLight * 0.18);
+          ctx3d.strokeStyle = `rgba(${col}, ${alpha})`;
+          ctx3d.stroke();
+        }
+        for (let c = -cols / 2; c <= cols / 2; c++) {
+          ctx3d.beginPath();
+          let started = false;
+          for (let r = 0; r < rows; r++) {
+            const wx = c * gap;
+            const wz = r * gap - offsetZ + 90;
+            if (wz < 40) continue;
+            const wave = Math.sin(c * 0.45 + t * 1.4) * 24 + Math.cos(r * 0.5 - t * 1.2) * 18;
+            const pr = project(wx - mouseNX * 60, 210 + wave - scrollShift * 0.2 - mouseNY * 28, wz, 520);
+            if (!started) { ctx3d.moveTo(pr.x, pr.y); started = true; }
+            else ctx3d.lineTo(pr.x, pr.y);
+          }
+          ctx3d.strokeStyle = `rgba(${col}, ${0.14 + engineLight * 0.1})`;
+          ctx3d.stroke();
+        }
+
+        // Floating neural nodes + links
+        const projected = neuralNodes.map(n => {
+          const yBob = Math.sin(t * n.sp + n.x * 0.01) * 22;
+          const p = project(n.x + mouseNX * 80, n.y + yBob + mouseNY * 40, n.z, 540);
+          return { ...p, r: n.r * p.s };
+        });
+
+        for (let i = 0; i < projected.length; i++) {
+          for (let j = i + 1; j < projected.length; j++) {
+            const dx = projected[i].x - projected[j].x;
+            const dy = projected[i].y - projected[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 155) {
+              ctx3d.strokeStyle = `rgba(${col2}, ${(1 - dist / 155) * 0.22})`;
+              ctx3d.beginPath();
+              ctx3d.moveTo(projected[i].x, projected[i].y);
+              ctx3d.lineTo(projected[j].x, projected[j].y);
+              ctx3d.stroke();
+            }
+          }
+        }
+        projected.forEach(p => {
+          ctx3d.fillStyle = `rgba(${col2}, ${0.42 + engineLight * 0.2})`;
+          ctx3d.beginPath();
+          ctx3d.arc(p.x, p.y, Math.max(1.2, p.r), 0, Math.PI * 2);
+          ctx3d.fill();
+        });
+
+        // Floating geometric octahedron wireframe
+        const tx = octVerts.map(v => {
+          let q = rotY(v, t * 0.45 + mouseNX * 0.5);
+          q = rotX(q, t * 0.28 + mouseNY * 0.4);
+          return project(q.x, q.y - 45, q.z + 440, 560);
+        });
+        ctx3d.lineWidth = 1.3;
+        ctx3d.strokeStyle = `rgba(${col2}, ${0.34 + engineLight * 0.16})`;
+        octEdges.forEach(([a, b]) => {
+          ctx3d.beginPath();
+          ctx3d.moveTo(tx[a].x, tx[a].y);
+          ctx3d.lineTo(tx[b].x, tx[b].y);
+          ctx3d.stroke();
+        });
+      };
+
+      const drawCyberCore = (t, col, col2) => {
+        // Fibonacci Sphere Lattice
+        const pts = spherePts.map(p => {
+          let q = rotY(p, t * 0.38 + mouseNX * 0.65);
+          q = rotX(q, t * 0.22 + mouseNY * 0.45);
+          return { ...project(q.x, q.y, q.z + 420, 560), z: q.z };
+        });
+        pts.sort((a, b) => b.z - a.z);
+        pts.forEach(p => {
+          const depth = Math.max(0.15, (180 - p.z) / 360);
+          ctx3d.fillStyle = `rgba(${col2}, ${depth * 0.78})`;
+          ctx3d.beginPath();
+          ctx3d.arc(p.x, p.y, Math.max(1, 2.8 * p.s), 0, Math.PI * 2);
+          ctx3d.fill();
+        });
+
+        // 3 Gyroscopic Orbital Rings
+        const rings = [
+          { r: 235, ax: 0.45, ay: t * 0.55, a: 0.36 },
+          { r: 280, ax: t * 0.35 + 1.1, ay: 0.6, a: 0.26 },
+          { r: 325, ax: -0.7, ay: -t * 0.28, a: 0.18 }
+        ];
+        rings.forEach(ring => {
+          ctx3d.beginPath();
+          for (let i = 0; i <= 72; i++) {
+            const ang = (i / 72) * Math.PI * 2;
+            let q = { x: Math.cos(ang) * ring.r, y: 0, z: Math.sin(ang) * ring.r };
+            q = rotX(q, ring.ax + mouseNY * 0.35);
+            q = rotY(q, ring.ay + mouseNX * 0.35);
+            const pr = project(q.x, q.y, q.z + 420, 560);
+            if (i === 0) ctx3d.moveTo(pr.x, pr.y); else ctx3d.lineTo(pr.x, pr.y);
+          }
+          ctx3d.strokeStyle = `rgba(${col}, ${ring.a + engineLight * 0.12})`;
+          ctx3d.lineWidth = 1.4;
+          ctx3d.stroke();
+        });
+
+        // Pulsing core glow
+        const pulse = 1 + Math.sin(t * 2.2) * 0.14;
+        const grad = ctx3d.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 180 * pulse);
+        grad.addColorStop(0, `rgba(${col2}, ${0.22 + engineLight * 0.12})`);
+        grad.addColorStop(1, 'transparent');
+        ctx3d.fillStyle = grad;
+        ctx3d.fillRect(0, 0, W, H);
+      };
+
+      const drawDataWarp = (dt, col, col2) => {
+        const speed = 390 * dt * (Number(state.settings.speed3d) || 0.2);
+        warpStars.forEach(s => {
+          const prevZ = s.z;
+          s.z -= speed;
+          if (s.z < 18) {
+            s.x = (Math.random() - 0.5) * 1600;
+            s.y = (Math.random() - 0.5) * 1000;
+            s.z = 1100;
+          }
+          const ox = mouseNX * 120;
+          const oy = mouseNY * 80;
+          const p1 = project(s.x - ox, s.y - oy, s.z, 360);
+          const p2 = project(s.x - ox, s.y - oy, Math.min(1150, prevZ + 38), 360);
+          const alpha = Math.max(0.08, (1 - s.z / 1120) * 0.85);
+          ctx3d.strokeStyle = `rgba(${s.z < 360 ? col2 : col}, ${alpha})`;
+          ctx3d.lineWidth = Math.max(0.8, p1.s * 2.4);
+          ctx3d.beginPath();
+          ctx3d.moveTo(p1.x, p1.y);
+          ctx3d.lineTo(p2.x, p2.y);
+          ctx3d.stroke();
+        });
+      };
+
+      const render3D = (now) => {
+        const rawDt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+        const speed = Number(state.settings.speed3d ?? 1);
+        simTime += rawDt * speed;
+
+        mouseNX = lerp(mouseNX, targetMX, 0.06);
+        mouseNY = lerp(mouseNY, targetMY, 0.06);
+
+        ctx3d.clearRect(0, 0, W, H);
+        const col = engineAccent.join(',');
+        const col2 = lightenRgb(engineAccent, 0.42).join(',');
+
+        const mode = state.settings.mode3d || 'neural';
+        if (mode === 'neural') drawNeuralGrid(simTime, col, col2);
+        else if (mode === 'core') drawCyberCore(simTime, col, col2);
+        else drawDataWarp(speed === 0 ? 0 : rawDt, col, col2);
+
+        requestAnimationFrame(render3D);
+      };
+
+      /* ================== CONTACT BOKEH ================== */
+      const initBokeh = () => {
+        const bc = $('#bokeh-canvas');
+        const bctx = bc.getContext('2d');
+        const orbs = Array.from({ length: 18 }, () => ({
+          x: Math.random(), y: Math.random(), r: 18 + Math.random() * 44,
+          vx: (Math.random() - 0.5) * 0.0005, vy: (Math.random() - 0.5) * 0.0005
+        }));
+        const draw = () => {
+          const w = bc.width = bc.offsetWidth || 600;
+          const h = bc.height = bc.offsetHeight || 300;
+          bctx.clearRect(0, 0, w, h);
+          const col = engineAccent.join(',');
+          orbs.forEach(o => {
+            o.x += o.vx; o.y += o.vy;
+            if (o.x < 0 || o.x > 1) o.vx *= -1;
+            if (o.y < 0 || o.y > 1) o.vy *= -1;
+            const g = bctx.createRadialGradient(o.x * w, o.y * h, 0, o.x * w, o.y * h, o.r);
+            g.addColorStop(0, `rgba(${col}, 0.22)`);
+            g.addColorStop(1, 'transparent');
+            bctx.fillStyle = g;
+            bctx.beginPath();
+            bctx.arc(o.x * w, o.y * h, o.r, 0, Math.PI * 2);
+            bctx.fill();
+          });
+          requestAnimationFrame(draw);
+        };
+        draw();
+      };
+
+      /* ================== INTRO & NAV INDICATOR ================== */
+      let introTimer = null;
+      const runIntro = () => {
+        clearInterval(introTimer);
+        const screen = $('#intro-screen');
+        screen.classList.remove('is-done');
+        let pct = 0;
+        $('#intro-pct').textContent = '0%';
+        $('#intro-bar-fill').style.width = '0%';
+        introTimer = setInterval(() => {
+          pct = Math.min(100, pct + Math.floor(Math.random() * 7 + 4));
+          $('#intro-pct').textContent = `${pct}%`;
+          $('#intro-bar-fill').style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(introTimer);
+            setTimeout(() => screen.classList.add('is-done'), 260);
+          }
+        }, 48);
+      };
+
+      const updateNavPill = (targetId) => {
+        const links = $$('.nav-link');
+        const active = links.find(l => l.dataset.target === targetId) || links[0];
+        links.forEach(l => l.classList.toggle('active', l === active));
+        const pill = $('#nav-pill-bg');
+        pill.style.width = `${active.offsetWidth}px`;
+        pill.style.transform = `translateX(${active.offsetLeft}px)`;
+      };
+
+      const spyScroll = () => {
+        const ids = ['home', 'perjalanan', 'prestasi', 'karya', 'galeri', 'kontak'];
+        const scrollPos = window.scrollY + window.innerHeight * 0.36;
+        let current = 'home';
+        ids.forEach(id => {
+          const sec = document.getElementById(id);
+          if (sec && sec.offsetTop <= scrollPos) current = id;
+        });
+        updateNavPill(current);
+        updateTimelineScroll();
+      };
+
+      /* ================== EVENTS ================== */
+      window.addEventListener('pointermove', (e) => {
+        targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+        const spot = e.target.closest?.('.spot-card');
+        if (spot) {
+          const r = spot.getBoundingClientRect();
+          spot.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          spot.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }
+      }, { passive: true });
+
+      $('#hero-stage').addEventListener('pointermove', (e) => {
+        const r = $('#hero-stage').getBoundingClientRect();
+        $('#hero-stage').style.setProperty('--hx', `${e.clientX - r.left}px`);
+        $('#hero-stage').style.setProperty('--hy', `${e.clientY - r.top}px`);
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 18;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 10;
+        $('#hero-big-text').style.transform = `translate3d(${dx * -0.6}px, ${dy * -0.4}px, 0)`;
+      });
+      $('#hero-stage').addEventListener('pointerleave', () => {
+        $('#hero-big-text').style.transform = '';
+      });
+
+      $('#light-slider').addEventListener('input', (e) => {
+        state.settings.lightLevel = Number(e.target.value);
+        applyTheme(); saveState();
+      });
+
+      $$('#mode-pills .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.settings.mode3d = btn.dataset.mode;
+        applyTheme(); saveState();
+      }));
+
+      $$('#speed-pills .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.settings.speed3d = Number(btn.dataset.speed);
+        applyTheme(); saveState();
+      }));
+
+      $('#carousel-prev').addEventListener('click', () => { carouselIdx--; layoutCarousel(); });
+      $('#carousel-next').addEventListener('click', () => { carouselIdx++; layoutCarousel(); });
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
+          e.preventDefault();
+          state.settings.cleanMode = false;
+          applyTheme(); saveState(); openEditor('profile');
+        }
+        if (e.key === 'Escape') {
+          $('#work-modal').classList.remove('is-open');
+          $('#cert-modal').classList.remove('is-open');
+          closeEditor();
+        }
+      });
+
+      // Triple click copyright footer to unlock editor if Clean Mode is active
+      let footerClicks = 0, footerTimer = null;
+      $('#footer-text').addEventListener('click', () => {
+        footerClicks++;
+        clearTimeout(footerTimer);
+        footerTimer = setTimeout(() => { footerClicks = 0; }, 700);
+        if (footerClicks >= 3) {
+          footerClicks = 0;
+          state.settings.cleanMode = false;
+          applyTheme(); saveState();
+          openEditor('profile');
+          showToast('Studio Edit dibuka kembali!');
+        }
+      });
+
+      $('#btn-shuffle-polaroids').addEventListener('click', () => {
+        state.polaroids.forEach(p => {
+          p.xPct = Math.round(6 + Math.random() * 82);
+          p.yPct = Math.round(6 + Math.random() * 68);
+          p.rot = Math.round(-12 + Math.random() * 24);
+        });
+        saveState(); renderPolaroids();
+      });
+      $('#btn-tidy-polaroids').addEventListener('click', () => {
+        const cols = Math.max(1, Math.min(4, state.polaroids.length));
+        state.polaroids.forEach((p, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          p.xPct = Math.round(8 + col * (80 / cols));
+          p.yPct = Math.round(12 + row * 48);
+          p.rot = col % 2 === 0 ? -3 : 3;
+        });
+        saveState(); renderPolaroids();
+      });
+
+      $('#btn-skip-intro').addEventListener('click', () => {
+        clearInterval(introTimer);
+        $('#intro-screen').classList.add('is-done');
+      });
+      $('#btn-replay-intro').addEventListener('click', runIntro);
+      $('#mascot-home').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Editor triggers
+      $('#btn-nav-edit').addEventListener('click', () => openEditor('profile'));
+      $('#btn-footer-edit').addEventListener('click', () => openEditor('profile'));
+      $('#fab-edit').addEventListener('click', () => openEditor('profile'));
+      $('#btn-add-journey').addEventListener('click', () => openEditor('journey', true));
+      $('#btn-add-achievement').addEventListener('click', () => openEditor('achievements', true));
+      $('#btn-add-cert').addEventListener('click', () => openEditor('certificates', true));
+      $('#btn-add-work').addEventListener('click', () => openEditor('works', true));
+      $('#btn-add-polaroid').addEventListener('click', () => openEditor('polaroids', true));
+      $('#edit-close').addEventListener('click', closeEditor);
+      $('#edit-overlay').addEventListener('click', closeEditor);
+
+      $$('#edit-tabs .e-tab').forEach(tab => tab.addEventListener('click', () => {
+        activeTab = tab.dataset.tab;
+        editingId = null;
+        renderEditor();
+      }));
+
+      // Modals close
+      $('#work-modal-close').addEventListener('click', () => $('#work-modal').classList.remove('is-open'));
+      $('#work-modal').addEventListener('click', (e) => { if (e.target.id === 'work-modal') e.currentTarget.classList.remove('is-open'); });
+      $('#cert-modal-close').addEventListener('click', () => $('#cert-modal').classList.remove('is-open'));
+      $('#cert-modal').addEventListener('click', (e) => { if (e.target.id === 'cert-modal') e.currentTarget.classList.remove('is-open'); });
+
+      window.addEventListener('scroll', spyScroll, { passive: true });
+      window.addEventListener('resize', () => {
+        resize3D();
+        layoutCarousel();
+        updateTimelinePath();
+        spyScroll();
+      });
+
+      /* ================== BOOT ================== */
+      resize3D();
+      renderAll();
+      initBokeh();
+      requestAnimationFrame(render3D);
+      requestAnimationFrame(tickPolaroidPhysics);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { updateTimelinePath(); spyScroll(); });
+      }
+      setTimeout(() => { updateTimelinePath(); spyScroll(); }, 180);
+      runIntro();
+    })();
+  </script>
+</body>
+</html>
